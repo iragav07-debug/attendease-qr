@@ -1,8 +1,8 @@
-from datetime import datetime
-from flask import Blueprint, render_template, request, redirect, url_for, flash, jsonify
+from datetime import datetime, date
+from flask import Blueprint, render_template, request, redirect, url_for, flash
 from flask_login import login_required, current_user
 from models import db
-from models.user import Teacher
+from models.user import Teacher, Student
 from models.academic import Subject, ClassSection
 from models.attendance import LectureSession
 from services.qr_service import generate_challenge, render_qr_svg
@@ -14,7 +14,21 @@ teacher_bp = Blueprint("teacher", __name__, template_folder="../templates/teache
 def dashboard():
     if current_user.role != "teacher":
         return redirect(url_for("auth.login"))
-    return render_template("teacher/dashboard.html")
+    
+    teacher = current_user.teacher
+    # Actually count the subjects assigned to this teacher
+    subjects = Subject.query.filter_by(teacher_id=teacher.id).all()
+    
+    today = date.today()
+    sessions_today = LectureSession.query.filter_by(teacher_id=teacher.id, lecture_date=today).count()
+    
+    stats = {
+        "subjects": len(subjects),
+        "sessions_today": sessions_today,
+        "total_students": Student.query.count() # Total students in system
+    }
+    
+    return render_template("teacher/dashboard.html", stats=stats, subjects=subjects)
 
 @teacher_bp.route("/start", methods=["GET", "POST"])
 @login_required
@@ -30,7 +44,6 @@ def start_session():
             flash("Please select both subject and class.", "error")
             return redirect(url_for("teacher.start_session"))
         
-        # Create the lecture session
         s = LectureSession(
             subject_id=int(subject_id),
             class_section_id=int(class_section_id),
@@ -44,7 +57,6 @@ def start_session():
         
         return redirect(url_for("teacher.live_qr", sid=s.id))
     
-    # GET request - show the form
     teacher = current_user.teacher
     subjects = Subject.query.filter_by(teacher_id=teacher.id).all()
     classes = ClassSection.query.all()
@@ -58,12 +70,12 @@ def live_qr(sid):
         return redirect(url_for("auth.login"))
     
     session = LectureSession.query.get_or_404(sid)
-    
-    # Generate or get current QR challenge
     challenge = generate_challenge(session)
+    
+    # Generate the QR code
     qr_html = render_qr_svg(challenge.token)
     
-    return render_template("teacher/live_qr.html", session=session, qr_html=qr_html, challenge=challenge)
+    return render_template("teacher/live_qr.html", session=session, qr_html=qr_html, qr_code=qr_html, challenge=challenge)
 
 @teacher_bp.route("/end-session/<int:sid>", methods=["POST"])
 @login_required

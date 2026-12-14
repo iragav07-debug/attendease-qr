@@ -68,18 +68,19 @@ def verify_challenge(token):
     return True, "ok", c
 
 def render_qr_svg(token):
-    qr = qrcode.QRCode(
-        version=None, 
-        error_correction=qrcode.constants.ERROR_CORRECT_M,
-        box_size=12, 
-        border=2
-    )
-    qr.add_data(token)
-    qr.make(fit=True)
-    img = qr.make_image(fill_color="#0A1F44", back_color="#FFFFFF")
-    
-    buffered = BytesIO()
-    img.save(buffered, format="PNG")
-    img_str = base64.b64encode(buffered.getvalue()).decode("utf-8")
-    
-    return f'<img src="data:image/png;base64,{img_str}" style="width:100%;height:100%;" />'
+    try:
+        # Force pure black and white for maximum visibility
+        qr = qrcode.QRCode(version=1, error_correction=qrcode.constants.ERROR_CORRECT_L, box_size=10, border=4)
+        qr.add_data(token)
+        qr.make(fit=True)
+        img = qr.make_image(fill_color="black", back_color="white")
+        
+        buffered = BytesIO()
+        img.save(buffered, format="PNG")
+        img_str = base64.b64encode(buffered.getvalue()).decode("utf-8")
+        
+        # Added a border and background style so it's never invisible
+        return f'<img src="data:image/png;base64,{img_str}" alt="QR Code" style="max-width: 300px; height: auto; border: 2px solid #ccc; padding: 10px; background: white; display: block; margin: 0 auto;" />'
+    except Exception as e:
+        # If it fails, show a red error instead of a white box
+        return f'<div style="color:red; padding:20px; border:1px solid red;">QR Generation Error: {str(e)}</div>'
