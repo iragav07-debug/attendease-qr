@@ -6,6 +6,8 @@ from flask_wtf.csrf import CSRFProtect
 from config import Config
 from models import db
 from models.user import User
+from models.academic import Department, AcademicYear, Semester, ClassSection
+from datetime import date
 
 login_manager = LoginManager()
 csrf = CSRFProtect()
@@ -76,27 +78,41 @@ with app.app_context():
         db.session.add(admin)
         db.session.commit()
         print("✅ Auto-created default admin user successfully!")
-# -------------------------------------
 
 # --- MAGIC SETUP ROUTE ---
 @app.route('/setup-database')
 def setup_database():
     with app.app_context():
         db.create_all()
-        # Check if admin exists, if not, create it
-        if not User.query.filter_by(username='Ragav').first():
-            admin = User(
-                email="admin@college.edu", 
-                username="admin",
-                full_name="System Admin", 
-                role="admin",
-                is_active_user=True
-            )
+        
+        # 1. Create Admin User
+        if not User.query.filter_by(username='admin').first():
+            admin = User(email="admin@college.edu", username="admin", full_name="System Admin", role="admin", is_active_user=True)
             admin.set_password("admin12345678")
             db.session.add(admin)
             db.session.commit()
-            return "<h1 style='color:green; text-align:center; margin-top:50px;'>✅ SUCCESS! Admin user created. <br><a href='/login'>Click here to Login</a></h1>"
-        return "<h1 style='color:orange; text-align:center; margin-top:50px;'>⚠️ Admin already exists. <br><a href='/login'>Click here to Login</a></h1>"
+            
+        # 2. Create Default Department (Fixes the Teacher dropdown!)
+        if not Department.query.first():
+            dept = Department(code="CSE", name="Computer Science & Engineering")
+            db.session.add(dept)
+            db.session.commit()
+            
+        # 3. Create Default Year, Semester, and Class (Fixes Student dropdowns!)
+        if not AcademicYear.query.first():
+            ay = AcademicYear(label="2026-27", start_date=date(2026,8,1), end_date=date(2027,5,31), is_current=True)
+            db.session.add(ay)
+            db.session.flush()
+            
+            sem = Semester(academic_year_id=ay.id, number=5, start_date=date(2026,8,1), end_date=date(2027,1,31), is_current=True)
+            db.session.add(sem)
+            db.session.flush()
+            
+            cs = ClassSection(code="CSE-5A", name="CSE 5th Sem A", department_id=dept.id, semester_id=sem.id)
+            db.session.add(cs)
+            db.session.commit()
+
+        return "<h1 style='color:green; text-align:center; margin-top:50px; font-family: sans-serif;'>✅ SUCCESS! Database and basic data created. <br><br><a href='/admin/' style='padding: 10px 20px; background: #1E6BFF; color: white; text-decoration: none; border-radius: 5px;'>Go to Admin Dashboard</a></h1>"
 # -------------------------
 
 if __name__ == "__main__":
