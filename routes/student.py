@@ -101,6 +101,42 @@ def attendance():
         return f"<h1 style='color:red'>Error!</h1><pre>{traceback.format_exc()}</pre>", 500
 
 @student_bp.route("/analytics")
+@login_required
+def analytics():
+    try:
+        student = current_user.student
+        enrollments = Enrollment.query.filter_by(student_id=student.id).all()
+        threshold = int(current_app.config.get("ATTENDANCE_THRESHOLD", 0.80) * 100)
+
+        subject_stats = []
+        for e in enrollments:
+            if not e.subject: continue
+            
+            # Safe query: removed class_section_id to prevent NoneType crashes
+            sessions = LectureSession.query.filter_by(subject_id=e.subject_id).all()
+            total = len(sessions)
+            attended = 0
+            
+            for s in sessions:
+                if AttendanceRecord.query.filter_by(student_id=student.id, session_id=s.id, status="present").first():
+                    attended += 1
+            
+            pct = int((attended / total * 100)) if total > 0 else 0
+            status = "safe" if pct >= threshold else "danger"
+            
+            subject_stats.append({
+                "name": e.subject.name,
+                "code": e.subject.code,
+                "total": total,
+                "attended": attended,
+                "percentage": pct,
+                "status": status
+            })
+
+        return render_template("student/analytics.html", subject_stats=subject_stats, threshold=threshold)
+    except Exception as e:
+        import traceback
+        return f"<h1>Analytics Error</h1><pre>{traceback.format_exc()}</pre>", 500
 @student_bp.route("/profile")
 @login_required
 def profile():

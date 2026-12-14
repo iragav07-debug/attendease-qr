@@ -5,7 +5,7 @@
 <div style="background:white; padding:24px; border-radius:16px; box-shadow:0 4px 16px rgba(0,0,0,0.05);">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px;">
         <h2 style="margin:0;">Subject-wise Attendance</h2> 
-        <span style="background:#eef2fb; color:#1E6BFF; padding:6px 12px; border-radius:20px; font-size:14px; font-weight:600;">Threshold: {{ threshold }}%</span>
+        <span style="background:#eef2fb; color:#1E6BFF; padding:6px 12px; border-radius:20px; font-size:14px; font-weight:600;">Threshold: {{ threshold }}{{ '%' }}</span>
     </div>
 
     {% if subject_stats %}
@@ -14,21 +14,20 @@
                 <div style="border:1px solid #eee; border-radius:12px; padding:16px;">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
                         <div>
-                            <h3 style="margin:0; font-size:18px;">{{ stat.name }}</h3>
-                            <p style="color:#7a869a; margin:4px 0 0; font-size:14px;">{{ stat.code }} - {{ stat.attended }} out of {{ stat.total }} classes</p>
+                            <h3 style="margin:0; font-size:18px;">{{ stat['name'] }}</h3>
+                            <p style="color:#7a869a; margin:4px 0 0; font-size:14px;">{{ stat['code'] }} - {{ stat['attended'] }} out of {{ stat['total'] }} classes</p>
                         </div>
                         <div style="text-align:right;">
-                            <div class="attendance-percentage {{ 'safe' if stat.status == 'safe' else 'danger' }}">
-                                {{ stat.percentage }}%
+                            <div class="attendance-percentage {{ 'safe' if stat['status'] == 'safe' else 'danger' }}">
+                                {{ stat['percentage'] }}%
                             </div>
                         </div>
                     </div>
                     
                     <div style="background:#f3f4f6; border-radius:8px; height:10px; overflow:hidden;">
-                        <progress class="attendance-progress {{ 'safe' if stat.status == 'safe' else 'danger' }}" value="{{ stat.percentage or 0 }}" max="100">{{ stat.percentage }}%</progress>
+                        <progress class="attendance-progress {{ 'safe' if stat['status'] == 'safe' else 'danger' }}" value="{{ stat['percentage'] or 0 }}" max="100">{{ stat['percentage'] }}%</progress>
                     </div>
                 </div>
-
             {% endfor %}
         </div>
     {% else %}
