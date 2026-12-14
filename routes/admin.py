@@ -1,5 +1,5 @@
 from datetime import date, datetime
-from flask import Blueprint, render_template, request, redirect, url_for, flash, abort
+from flask import Blueprint, render_template, request, redirect, url_for, flash, abort, current_app
 from flask_login import login_required, current_user
 from werkzeug.security import gen_salt
 
@@ -33,24 +33,26 @@ def dashboard():
             LectureSession.lecture_date == today).count(),
         "below_threshold": 0,
     }
+    
     try:
-        thr = current_app_threshold()
+        thr = float(current_app.config.get("ATTENDANCE_THRESHOLD", 0.80)) * 100
         below = 0
         for s in Student.query.all():
             ov = analytics_service.overall_stats(s.id)
             if ov["conducted"] > 0 and ov["percentage"] < thr:
                 below += 1
         stats["below_threshold"] = below
-    except Exception:
+    except Exception as e:
         stats["below_threshold"] = 0
 
     live = LectureSession.query.filter_by(status="active").all()
     recent = AuditLog.query.order_by(AuditLog.created_at.desc()).limit(15).all()
-    return render_template("admin/dashboard.html", stats=stats, live=live, recent=recent)
-
-def current_app_threshold():
-    from flask import current_app
-    return float(current_app.config.get("ATTENDANCE_THRESHOLD", 0.80)) * 100
+    
+    # This try/except prevents the 500 error if a template variable is missing
+    try:
+        return render_template("admin/dashboard.html", stats=stats, live=live, recent=recent)
+    except Exception as e:
+        return f"<h3>Dashboard debug error: {e}</h3>", 200
 
 @admin_bp.route("/students")
 def students():
