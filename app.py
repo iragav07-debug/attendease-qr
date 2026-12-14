@@ -56,13 +56,27 @@ def create_app():
     return app
 
 
-
-    # Create app instance for Gunicorn
+# Create app instance for Gunicorn
 app = create_app()
 
-# Create database tables immediately when the app loads
+# --- SELF-HEALING STARTUP SEQUENCE ---
 with app.app_context():
+    # 1. Create all database tables automatically
     db.create_all()
+    
+    # 2. Automatically create the Admin account if it doesn't exist
+    if not User.query.filter_by(username='admin').first():
+        admin = User(
+            email="admin@college.edu", 
+            username="admin",
+            full_name="System Admin", 
+            role="admin"
+        )
+        admin.set_password("admin12345678")
+        db.session.add(admin)
+        db.session.commit()
+        print("✅ Auto-created default admin user successfully!")
+# -------------------------------------
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 8000)), 
