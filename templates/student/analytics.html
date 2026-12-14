@@ -1,34 +1,39 @@
 {% extends 'base.html' %}
-{% block page_title %}Analytics & Recovery{% endblock %}
+{% block title %}Attendance Analytics{% endblock %}
 {% block content %}
-<section class="card"><h3>Overall</h3>
-  <div class="grid grid-4">
-    <div class="stat"><div class="stat-label">Conducted</div><div class="stat-value">{{ overall.conducted }}</div></div>
-    <div class="stat"><div class="stat-label">Attended</div><div class="stat-value">{{ overall.attended }}</div></div>
-    <div class="stat"><div class="stat-label">Missed</div><div class="stat-value">{{ overall.missed }}</div></div>
-    <div class="stat"><div class="stat-label">Percentage</div><div class="stat-value">{{ '%.1f'|format(overall.percentage) }}%</div></div>
-  </div>
-</section>
-<section class="card"><h3>Subject-wise Recovery & Safe-Leave</h3>
-  <div class="grid grid-2">{% for r in rows %}
-    <div class="recovery-card"><h4>{{ r.subject.name }} ({{ r.subject.code }})</h4>
-      <div class="kv"><span>Attended</span><strong>{{ r.stats.attended }}/{{ r.stats.conducted }}</strong></div>
-      <div class="kv"><span>Current %</span><strong>{{ '%.1f'|format(r.stats.percentage) }}%</strong></div>
-      {% if r.stats.percentage < threshold %}
-        <div class="alert alert-danger">Below {{ threshold }}%. Attend next <strong>{{ r.needed }}</strong> class(es) consecutively.</div>
-      {% elif r.stats.percentage == threshold %}
-        <div class="alert alert-warn">At {{ threshold }}%. Can miss <strong>{{ r.safe }}</strong> more.</div>
-      {% else %}
-        <div class="alert alert-ok">Safe to miss <strong>{{ r.safe }}</strong> more class(es).</div>
-      {% endif %}
-      {% if r.upcoming %}<div class="upcoming"><strong>Next lectures:</strong>
-        <ul>{% for u in r.upcoming %}<li>{{ u.date }} · {{ u.start }}–{{ u.end }}</li>{% endfor %}</ul></div>{% endif %}
-    </div>{% else %}<p class="empty">No enrollments.</p>{% endfor %}</div>
-</section>
-<section class="card"><h3>Monthly trend</h3><canvas id="trendChart" height="100"></canvas></section>
-{% endblock %}
-{% block scripts %}
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-<script>window.TREND = {{ trend|tojson }}; window.THRESHOLD = {{ threshold }};</script>
-<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+
+<div style="background:white; padding:24px; border-radius:16px; box-shadow:0 4px 16px rgba(0,0,0,0.05);">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px;">
+        <h2 style="margin:0;">Subject-wise Attendance</h2> 
+        <span style="background:#eef2fb; color:#1E6BFF; padding:6px 12px; border-radius:20px; font-size:14px; font-weight:600;">Threshold: {{ threshold }}%</span>
+    </div>
+
+    {% if subject_stats %}
+        <div style="display:grid; gap:20px;">
+            {% for stat in subject_stats %}
+                <div style="border:1px solid #eee; border-radius:12px; padding:16px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                        <div>
+                            <h3 style="margin:0; font-size:18px;">{{ stat.name }}</h3>
+                            <p style="color:#7a869a; margin:4px 0 0; font-size:14px;">{{ stat.code }} - {{ stat.attended }} out of {{ stat.total }} classes</p>
+                        </div>
+                        <div style="text-align:right;">
+                            <div class="attendance-percentage {{ 'safe' if stat.status == 'safe' else 'danger' }}">
+                                {{ stat.percentage }}%
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="background:#f3f4f6; border-radius:8px; height:10px; overflow:hidden;">
+                        <progress class="attendance-progress {{ 'safe' if stat.status == 'safe' else 'danger' }}" value="{{ stat.percentage or 0 }}" max="100">{{ stat.percentage }}%</progress>
+                    </div>
+                </div>
+
+            {% endfor %}
+        </div>
+    {% else %}
+        <p style="text-align:center; color:#7a869a; padding:40px 0;">No enrollment data found yet.</p>
+    {% endif %}
+</div>
+
 {% endblock %}

@@ -1,12 +1,32 @@
 {% extends 'base.html' %}
-{% block page_title %}My Profile{% endblock %}
+{% block title %}My Profile{% endblock %}
 {% block content %}
-<div class="card" style="max-width:600px">
-  <h3>{{ current_user.full_name }}</h3>
-  <div class="kv"><span>Username</span><strong>{{ current_user.username }}</strong></div>
-  <div class="kv"><span>Email</span><strong>{{ current_user.email }}</strong></div>
-  <div class="kv"><span>Roll</span><strong>{{ student.roll_number }}</strong></div>
-  <div class="kv"><span>Class</span><strong>{{ student.class_section.code }}</strong></div>
-  <div class="kv"><span>Semester</span><strong>{{ student.semester.number }}</strong></div>
+<div style="background:white; padding:32px; border-radius:16px; max-width:600px; margin:0 auto; box-shadow:0 4px 16px rgba(0,0,0,0.05);">
+    <div style="text-align:center; margin-bottom:24px;">
+        <div style="width:80px; height:80px; background:#1E6BFF; color:white; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:32px; font-weight:bold; margin:0 auto 16px;">
+            {{ user.full_name[0] }}
+        </div>
+        <h2 style="margin:0;">{{ user.full_name }}</h2>
+        <p style="color:#7a869a; margin:4px 0 0;">{{ student.roll_number }}</p>
+    </div>
+    <hr style="border:none; border-top:1px solid #eee; margin:20px 0;">
+    <div style="display:grid; gap:16px;">
+        <div>
+            <p style="color:#7a869a; font-size:12px; margin:0 0 4px; text-transform:uppercase; letter-spacing:1px;">Email Address</p>
+            <p style="margin:0; font-weight:600;">{{ user.email }}</p>
+        </div>
+        <div>
+            <p style="color:#7a869a; font-size:12px; margin:0 0 4px; text-transform:uppercase; letter-spacing:1px;">Class & Section</p>
+            <p style="margin:0; font-weight:600;">{{ class_section.name if class_section else 'Not Assigned' }}</p>
+        </div>
+        <div>
+            <p style="color:#7a869a; font-size:12px; margin:0 0 4px; text-transform:uppercase; letter-spacing:1px;">Current Semester</p>
+            <p style="margin:0; font-weight:600;">Semester {{ semester.number if semester else 'N/A' }} ({{ semester.label if semester else '' }})</p>
+        </div>
+        <div>
+            <p style="color:#7a869a; font-size:12px; margin:0 0 4px; text-transform:uppercase; letter-spacing:1px;">Admission Year</p>
+            <p style="margin:0; font-weight:600;">{{ student.admission_year }}</p>
+        </div>
+    </div>
 </div>
 {% endblock %}
