@@ -1,5 +1,5 @@
 from datetime import datetime, date
-from flask import Blueprint, render_template, request, redirect, url_for, flash, jsonify, current_app
+from flask import Blueprint, render_template, request, redirect, url_for, flash, jsonify, current_app, Response
 from flask_login import login_required, current_user
 
 from models import db
@@ -60,21 +60,20 @@ def start_session():
 
 
 @teacher_bp.route("/live-qr/<int:sid>")
+@teacher_bp.route("/live-qr/<int:sid>")
 @login_required
-def live_qr(sid):
-    if current_user.role != "teacher":
-        return redirect(url_for("auth.login"))
+def qr_image(sid):
+    import qrcode as _qr
+    from io import BytesIO as _B
     session = LectureSession.query.get_or_404(sid)
     challenge = generate_challenge(session)
-    qr = render_qr_svg(challenge.token)
-    rotation = current_app.config.get("QR_ROTATION_SECONDS", 30)
-    # Pass many names so the template finds the QR no matter what it expects
-    return render_template(
-        "teacher/live_qr.html",
-        session=session, challenge=challenge,
-        qr_html=qr, qr_code=qr, qr_svg=qr, qr_image=qr,
-        rotation=rotation, countdown=rotation,
-    )
+    q = _qr.QRCode(error_correction=_qr.constants.ERROR_CORRECT_M, box_size=10, border=4)
+    q.add_data(challenge.token)
+    q.make(fit=True)
+    im = q.make_image(fill_color="black", back_color="white")
+    buf = _B()
+    im.save(buf, format="PNG")
+    return Response(buf.getvalue(), mimetype="image/png")
 
 
 # ---- JSON endpoints the front-end JS polls to refresh the QR ----
