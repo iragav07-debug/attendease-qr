@@ -79,7 +79,7 @@ with app.app_context():
         db.session.commit()
         print("✅ Auto-created default admin user successfully!")
 
-# --- MAGIC SETUP ROUTE ---
+# --- BULLETPROOF MAGIC SETUP ROUTE ---
 @app.route('/setup-database')
 def setup_database():
     with app.app_context():
@@ -92,29 +92,41 @@ def setup_database():
             db.session.add(admin)
             db.session.commit()
             
-        # 2. Create Default Department (Fixes the Teacher dropdown!)
-        if not Department.query.first():
+        # 2. Force Create Department
+        dept = Department.query.first()
+        if not dept:
             dept = Department(code="CSE", name="Computer Science & Engineering")
             db.session.add(dept)
             db.session.commit()
             
-        # 3. Create Default Year, Semester, and Class (Fixes Student dropdowns!)
-        if not AcademicYear.query.first():
-            ay = AcademicYear(label="2026-27", start_date=date(2026,8,1), end_date=date(2027,5,31), is_current=True)
-            db.session.add(ay)
-            db.session.flush()
+        # 3. Force Create Year and Semester
+        sem = Semester.query.first()
+        if not sem:
+            ay = AcademicYear.query.first()
+            if not ay:
+                ay = AcademicYear(label="2026-27", start_date=date(2026,8,1), end_date=date(2027,5,31), is_current=True)
+                db.session.add(ay)
+                db.session.flush()
             
             sem = Semester(academic_year_id=ay.id, number=5, start_date=date(2026,8,1), end_date=date(2027,1,31), is_current=True)
             db.session.add(sem)
-            db.session.flush()
-            
+            db.session.commit()
+
+        # 4. Force Create Class Section
+        if not ClassSection.query.first():
             cs = ClassSection(code="CSE-5A", name="CSE 5th Sem A", department_id=dept.id, semester_id=sem.id)
             db.session.add(cs)
             db.session.commit()
 
-        return "<h1 style='color:green; text-align:center; margin-top:50px; font-family: sans-serif;'>✅ SUCCESS! Database and basic data created. <br><br><a href='/admin/' style='padding: 10px 20px; background: #1E6BFF; color: white; text-decoration: none; border-radius: 5px;'>Go to Admin Dashboard</a></h1>"
-# -------------------------
-
-if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 8000)), 
-            debug=os.getenv("FLASK_DEBUG", "0") == "1")
+        # Show proof that it worked
+        dept_count = Department.query.count()
+        sem_count = Semester.query.count()
+        
+        return f"""
+        <h1 style='color:green; text-align:center; margin-top:50px; font-family: sans-serif;'>
+            ✅ SUCCESS! Database is fully loaded.<br>
+            Departments: {dept_count} | Semesters: {sem_count}<br><br>
+            <a href='/admin/' style='padding: 10px 20px; background: #1E6BFF; color: white; text-decoration: none; border-radius: 5px;'>Go to Admin Dashboard</a>
+        </h1>
+        """
+# -------------------------------------
