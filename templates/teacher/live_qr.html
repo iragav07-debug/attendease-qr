@@ -1,31 +1,40 @@
 {% extends 'base.html' %}
-{% block title %}Live QR · {{ session.subject.name }}{% endblock %}
-{% block page_title %}Live: {{ session.subject.code }} · {{ session.class_section.code }}{% endblock %}
+{% block title %}Live QR{% endblock %}
 {% block content %}
-<div class="live-qr-wrap">
-  <div class="live-qr-card">
-    <div class="live-qr-header">
-      <div><div class="live-subject">{{ session.subject.name }}</div>
-        <div class="live-meta">{{ session.class_section.code }} · {{ session.lecture_date.isoformat() }}</div></div>
-      <div class="live-counts">
-        <div class="count"><span class="count-value" id="presentCount">0</span><span class="count-label">Present</span></div>
-        <div class="count"><span class="count-value" id="pendingCount">0</span><span class="count-label">Pending</span></div>
+<div style="display:flex; gap:24px; flex-wrap:wrap;">
+  <div style="flex:2; min-width:320px; background:#fff; border-radius:16px; padding:24px; box-shadow:0 4px 16px rgba(0,0,0,.06);">
+    <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+      <div>
+        <h2 style="margin:0;">{{ session.subject.name }}</h2>
+        <p style="color:#7a869a; margin:4px 0 0;">{{ session.class_section.code }} · {{ session.lecture_date }}</p>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:28px; font-weight:800;">{{ present_count }}</div>
+        <div style="font-size:11px; letter-spacing:1px; color:#7a869a;">PRESENT</div>
       </div>
     </div>
-    <div class="qr-stage">
-      <div id="qrContainer" class="qr-box"></div>
-      <div class="countdown"><div class="countdown-ring" id="ring"></div>
-        <div class="countdown-text" id="countdown">30</div></div>
+
+    <div style="margin:24px 0; background:#eef2fb; border-radius:16px; padding:24px; display:flex; justify-content:center; align-items:center; min-height:340px;">
+      {{ qr_html|safe }}
     </div>
-    <div class="live-actions">
-      <form method="post" action="{{ url_for('teacher.end_session', sid=session.id) }}">
+
+    <div style="display:flex; gap:12px;">
+      <form method="post" action="{{ url_for('teacher.end_session', sid=session.id) }}" style="margin:0;">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
-        <button class="btn btn-danger" type="submit">End session</button></form>
-      <a class="btn btn-ghost" href="{{ url_for('teacher.dashboard') }}">Back</a>
+        <button class="btn btn-danger">End session</button>
+      </form>
+      <a href="{{ url_for('teacher.dashboard') }}" class="btn btn-ghost">Back</a>
     </div>
+    <p style="color:#7a869a; font-size:12px; margin-top:12px;">QR auto-refreshes every {{ rotation }}s.</p>
   </div>
-  <div class="card roster-card"><h3>Live roster</h3><div id="roster" class="roster"></div></div>
+
+  <div style="flex:1; min-width:240px; background:#fff; border-radius:16px; padding:24px; box-shadow:0 4px 16px rgba(0,0,0,.06);">
+    <h3 style="margin-top:0;">Live roster</h3>
+    <p style="color:#7a869a;">{{ present_count }} present · {{ pending_count }} pending</p>
+  </div>
 </div>
-<script>window.LIVE_SESSION_ID = {{ session.id }}; window.LIVE_ROTATION = 30;</script>
-<script src="{{ url_for('static', filename='js/live_qr.js') }}"></script>
-{% endblock %}
+
+<script>
+  // Auto-refresh the page every 30 seconds to rotate the QR code
+  setTimeout(function(){ window.location.reload(); }, 30000);
+</script>
