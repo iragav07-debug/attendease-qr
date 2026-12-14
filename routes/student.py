@@ -1,6 +1,6 @@
 import traceback
 from datetime import datetime
-from flask import Blueprint, render_template, request, redirect, url_for, flash, jsonify, current_app
+from flask import Blueprint, render_template, request, redirect, url_for, flash, current_app
 from flask_login import login_required, current_user
 
 from models import db
@@ -21,7 +21,6 @@ def dashboard():
         student = current_user.student
         enrollments = Enrollment.query.filter_by(student_id=student.id).all()
         
-        # Safe calculation
         total_sessions = 0
         attended_sessions = 0
         
@@ -34,7 +33,11 @@ def dashboard():
                     
         percentage = int((attended_sessions / total_sessions * 100)) if total_sessions > 0 else 0
         
-        return render_template("student/dashboard.html", subjects=[e.subject for e in enrollments if e.subject], percentage=percentage, attended=attended_sessions, total=total_sessions)
+        return render_template("student/dashboard.html", 
+                               subjects=[e.subject for e in enrollments if e.subject], 
+                               percentage=percentage, 
+                               attended=attended_sessions, 
+                               total=total_sessions)
     except Exception as e:
         error_details = traceback.format_exc()
         print("STUDENT DASHBOARD CRASH:", error_details)
@@ -87,7 +90,6 @@ def scan():
             if existing:
                 flash(f"✅ You are already marked present for {session.subject.name}.", "success")
             else:
-                # Safe insertion without assuming extra columns exist
                 record = AttendanceRecord(
                     student_id=student.id,
                     session_id=session.id,
@@ -108,7 +110,7 @@ def scan():
 
 @student_bp.route("/attendance")
 @login_required
-def attendance_history():
+def attendance():
     try:
         if current_user.role != "student":
             return redirect(url_for("auth.login"))
@@ -117,5 +119,24 @@ def attendance_history():
         return render_template("student/attendance.html", records=records)
     except Exception as e:
         error_details = traceback.format_exc()
-        print("STUDENT HISTORY CRASH:", error_details)
-        return f"<h1 style='color:red'>History Crashed!</h1><h3>Error: {e}</h3><pre>{error_details}</pre>", 500
+        print("STUDENT ATTENDANCE CRASH:", error_details)
+        return f"<h1 style='color:red'>Attendance Crashed!</h1><h3>Error: {e}</h3><pre>{error_details}</pre>", 500
+
+@student_bp.route("/analytics")
+@login_required
+def analytics():
+    # Safe fallback in case the analytics template doesn't exist
+    try:
+        return render_template("student/analytics.html")
+    except Exception:
+        return "<h1>📈 Analytics</h1><p>Analytics page is under construction. Please check your Attendance history for now.</p>"
+
+@student_bp.route("/profile")
+@login_required
+def profile():
+    # Safe fallback in case the profile template doesn't exist
+    try:
+        return render_template("student/profile.html")
+    except Exception:
+        student = current_user.student
+        return f"<h1>👤 Profile</h1><p>Name: {student.user.full_name}<br>Roll: {student.roll_number}</p>"
