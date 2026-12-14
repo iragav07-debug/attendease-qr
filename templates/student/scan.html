@@ -1,7 +1,6 @@
 {% extends 'base.html' %}
 {% block title %}Scan QR{% endblock %}
 {% block content %}
-<meta name="csrf-token" content="{{ csrf_token() }}">
 
 <div style="background:white; padding:24px; border-radius:12px; text-align:center; max-width:520px; margin:0 auto;">
   <h2 style="margin-top:0;">Scan Attendance QR</h2>
@@ -11,39 +10,28 @@
   </div>
 
   <p id="scan-status" style="color:#666; min-height:20px;">Point your camera at the teacher's QR code.</p>
-
   <button id="retry-btn" class="btn btn-primary" style="display:none;">Retry Camera</button>
 
   <hr style="margin:20px 0; border:none; border-top:1px solid #eee;">
 
-  <form method="POST" action="{{ url_for('student.scan') }}" style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+  <!-- REAL FORM: This guarantees Flask processes the submission correctly -->
+  <form id="scan-form" method="POST" action="{{ url_for('student.scan') }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
-    <input type="text" name="token" placeholder="Or paste token here…" style="padding:10px; border:1px solid #ccc; border-radius:6px; width:60%; min-width:200px;">
-    <button type="submit" class="btn btn-primary">Submit</button>
+    <input type="hidden" name="token" id="token-input" value="">
+    
+    <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+      <input type="text" name="token_manual" placeholder="Or paste token here…" style="padding:10px; border:1px solid #ccc; border-radius:6px; width:60%; min-width:200px;">
+      <button type="submit" class="btn btn-primary">Submit</button>
+    </div>
   </form>
 </div>
 
 <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
 <script>
-  const csrf = document.querySelector('meta[name="csrf-token"]').content;
   const statusEl = document.getElementById('scan-status');
   const retryBtn = document.getElementById('retry-btn');
   const scanner = new Html5Qrcode("reader");
   let captured = false;
-
-  function submitToken(token) {
-    statusEl.textContent = "Submitting…";
-    fetch('{{ url_for("student.scan") }}', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/x-www-form-urlencoded',
-        'X-CSRFToken': csrf
-      },
-      body: 'token=' + encodeURIComponent(token)
-    })
-    .then(() => { window.location.href = '{{ url_for("student.dashboard") }}'; })
-    .catch(() => { statusEl.textContent = "Submission failed — use the paste box below."; });
-  }
 
   function startScan() {
     retryBtn.style.display = 'none';
@@ -56,14 +44,17 @@
         captured = true;
         scanner.stop().catch(() => {});
         statusEl.textContent = "✅ QR captured! Marking attendance…";
-        submitToken(decodedText);
+        
+        // Put the token in the hidden input and submit the REAL form
+        document.getElementById('token-input').value = decodedText;
+        document.getElementById('scan-form').submit();
       },
       () => {}
     ).then(() => {
       statusEl.textContent = "Point your camera at the teacher's QR code.";
     }).catch((err) => {
       console.error(err);
-      statusEl.textContent = "Camera blocked. Tap the camera/lock icon in the address bar → Allow camera → then hit Retry.";
+      statusEl.textContent = "Camera blocked. Tap the lock icon in the address bar → Allow camera → then hit Retry.";
       retryBtn.style.display = 'inline-block';
     });
   }

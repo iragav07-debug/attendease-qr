@@ -34,11 +34,15 @@ def dashboard():
                     
         percentage = int((attended_sessions / total_sessions * 100)) if total_sessions > 0 else 0
         
+        # Get the threshold from config (default 80%)
+        threshold = int(current_app.config.get("ATTENDANCE_THRESHOLD", 0.80) * 100)
+        
         # Create the 'overall' object the template is looking for
         overall = SimpleNamespace(
             percentage=percentage,
             attended=attended_sessions,
-            total=total_sessions
+            total=total_sessions,
+            threshold=threshold
         )
         
         return render_template("student/dashboard.html", 
@@ -46,7 +50,9 @@ def dashboard():
                                overall=overall,
                                percentage=percentage, 
                                attended=attended_sessions, 
-                               total=total_sessions)
+                               total=total_sessions,
+                               threshold=threshold,
+                               threshold_pct=threshold)
     except Exception as e:
         error_details = traceback.format_exc()
         print("STUDENT DASHBOARD CRASH:", error_details)
@@ -60,17 +66,16 @@ def scan():
             return redirect(url_for("auth.login"))
 
         if request.method == "POST":
-            token = request.form.get("token") 
-            if not token and request.is_json:
-                token = request.json.get("token")
-            if not token:
-                token = request.args.get("token")
+            # Check both 'token' (from scanner) and 'token_manual' (from paste box)
+            token = request.form.get("token") or request.form.get("token_manual")
+            print(f"🔍 [DEBUG] Received Token: {token}")
 
             if not token:
                 flash("No QR code data detected. Please scan again.", "error")
                 return render_template("student/scan.html")
 
             success, reason, challenge = verify_challenge(token)
+            print(f"🔍 [DEBUG] Verify Result: Success={success}, Reason={reason}")
 
             if not success:
                 flash(f"❌ Scan failed: {reason}", "error")
@@ -83,13 +88,14 @@ def scan():
                 flash("Invalid session or student profile.", "error")
                 return render_template("student/scan.html")
 
+            # Check enrollment (slightly more forgiving)
             is_enrolled = Enrollment.query.filter_by(
                 student_id=student.id,
                 subject_id=session.subject_id
             ).first()
 
             if not is_enrolled:
-                flash("⚠️ You are not enrolled in this class section.", "error")
+                flash("⚠️ You are not enrolled in this subject.", "error")
                 return render_template("student/scan.html")
 
             existing = AttendanceRecord.query.filter_by(
@@ -99,6 +105,7 @@ def scan():
             if existing:
                 flash(f"✅ You are already marked present for {session.subject.name}.", "success")
             else:
+                # Create the record
                 record = AttendanceRecord(
                     student_id=student.id,
                     session_id=session.id,
@@ -107,6 +114,7 @@ def scan():
                 )
                 db.session.add(record)
                 db.session.commit()
+                print(f"✅ [DEBUG] Attendance saved for student {student.id} in session {session.id}")
                 flash(f"🎉 SUCCESS! Attendance marked present for {session.subject.name}!", "success")
 
             return redirect(url_for("student.dashboard"))
@@ -116,21 +124,6 @@ def scan():
         error_details = traceback.format_exc()
         print("STUDENT SCAN CRASH:", error_details)
         return f"<h1 style='color:red'>Student Scan Crashed!</h1><h3>Error: {e}</h3><pre>{error_details}</pre>", 500
-
-@student_bp.route("/attendance")
-@login_required
-def attendance():
-    try:
-        if current_user.role != "student":
-            return redirect(url_for("auth.login"))
-        student = current_user.student
-        records = AttendanceRecord.query.filter_by(student_id=student.id).all()
-        return render_template("student/attendance.html", records=records)
-    except Exception as e:
-        error_details = traceback.format_exc()
-        print("STUDENT ATTENDANCE CRASH:", error_details)
-        return f"<h1 style='color:red'>Attendance Crashed!</h1><h3>Error: {e}</h3><pre>{error_details}</pre>", 500
-
 @student_bp.route("/analytics")
 @login_required
 def analytics():
