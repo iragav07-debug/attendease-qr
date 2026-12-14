@@ -42,7 +42,7 @@ def dashboard():
 
 @student_bp.route("/scan", methods=["GET", "POST"])
 @login_required
-def scan_qr():
+def scan():
     try:
         if current_user.role != "student":
             return redirect(url_for("auth.login"))
