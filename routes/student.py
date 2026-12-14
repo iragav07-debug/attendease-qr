@@ -26,7 +26,6 @@ def dashboard():
         attended_sessions = 0
         
         for e in enrollments:
-            # FIX: Removed status="ended" so it counts active classes too!
             sessions = LectureSession.query.filter_by(subject_id=e.subject_id).all()
             total_sessions += len(sessions)
             for s in sessions:
@@ -44,8 +43,7 @@ def dashboard():
                                attended=attended_sessions, total=total_sessions,
                                threshold=threshold, threshold_pct=threshold)
     except Exception as e:
-        error_details = traceback.format_exc()
-        return f"<h1 style='color:red'>Student Dashboard Crashed!</h1><h3>Error: {e}</h3><pre>{error_details}</pre>", 500
+        return f"<h1 style='color:red'>Dashboard Crashed!</h1><pre>{traceback.format_exc()}</pre>", 500
 
 @student_bp.route("/scan", methods=["GET", "POST"])
 @login_required
@@ -88,7 +86,7 @@ def scan():
             return redirect(url_for("student.dashboard"))
         return render_template("student/scan.html")
     except Exception as e:
-        return f"<h1 style='color:red'>Scan Crashed!</h1><h3>Error: {e}</h3><pre>{traceback.format_exc()}</pre>", 500
+        return f"<h1 style='color:red'>Scan Crashed!</h1><pre>{traceback.format_exc()}</pre>", 500
 
 @student_bp.route("/attendance")
 @login_required
@@ -112,7 +110,6 @@ def analytics():
         for e in enrollments:
             if not e.subject: continue
             
-            # Safe query: removed class_section_id to prevent NoneType crashes
             sessions = LectureSession.query.filter_by(subject_id=e.subject_id).all()
             total = len(sessions)
             attended = 0
@@ -135,15 +132,14 @@ def analytics():
 
         return render_template("student/analytics.html", subject_stats=subject_stats, threshold=threshold)
     except Exception as e:
-        import traceback
         return f"<h1>Analytics Error</h1><pre>{traceback.format_exc()}</pre>", 500
+
 @student_bp.route("/profile")
 @login_required
 def profile():
     try:
         student = current_user.student
         user = student.user
-        # Safely get class and semester info
         class_section = ClassSection.query.get(student.class_section_id) if student.class_section_id else None
         semester = Semester.query.get(student.semester_id) if student.semester_id else None
 
@@ -152,36 +148,3 @@ def profile():
                                class_section=class_section, semester=semester)
     except Exception as e:
         return f"<h1>Profile Error</h1><pre>{traceback.format_exc()}</pre>", 500
-
-@student_bp.route("/analytics")
-@login_required
-def analytics():
-    try:
-        student = current_user.student
-        enrollments = Enrollment.query.filter_by(student_id=student.id).all()
-        threshold = int(current_app.config.get("ATTENDANCE_THRESHOLD", 0.80) * 100)
-
-        subject_stats = []
-        for e in enrollments:
-            if not e.subject: continue
-            # Count sessions for this specific subject and class
-            sessions = LectureSession.query.filter_by(subject_id=e.subject_id, class_section_id=student.class_section_id).all()
-            total = len(sessions)
-            attended = 0
-            for s in sessions:
-                if AttendanceRecord.query.filter_by(student_id=student.id, session_id=s.id, status="present").first():
-                    attended += 1
-            
-            pct = int((attended / total * 100)) if total > 0 else 0
-            subject_stats.append({
-                "name": e.subject.name,
-                "code": e.subject.code,
-                "total": total,
-                "attended": attended,
-                "percentage": pct,
-                "status": "safe" if pct >= threshold else "danger"
-            })
-
-        return render_template("student/analytics.html", subject_stats=subject_stats, threshold=threshold)
-    except Exception as e:
-        return f"<h1>Analytics Error</h1><pre>{traceback.format_exc()}</pre>", 500
