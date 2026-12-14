@@ -1,4 +1,5 @@
 import traceback
+from types import SimpleNamespace
 from datetime import datetime
 from flask import Blueprint, render_template, request, redirect, url_for, flash, current_app
 from flask_login import login_required, current_user
@@ -33,8 +34,16 @@ def dashboard():
                     
         percentage = int((attended_sessions / total_sessions * 100)) if total_sessions > 0 else 0
         
+        # Create the 'overall' object the template is looking for
+        overall = SimpleNamespace(
+            percentage=percentage,
+            attended=attended_sessions,
+            total=total_sessions
+        )
+        
         return render_template("student/dashboard.html", 
                                subjects=[e.subject for e in enrollments if e.subject], 
+                               overall=overall,
                                percentage=percentage, 
                                attended=attended_sessions, 
                                total=total_sessions)
@@ -125,7 +134,6 @@ def attendance():
 @student_bp.route("/analytics")
 @login_required
 def analytics():
-    # Safe fallback in case the analytics template doesn't exist
     try:
         return render_template("student/analytics.html")
     except Exception:
@@ -134,7 +142,6 @@ def analytics():
 @student_bp.route("/profile")
 @login_required
 def profile():
-    # Safe fallback in case the profile template doesn't exist
     try:
         return render_template("student/profile.html")
     except Exception:
