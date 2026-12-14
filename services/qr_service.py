@@ -1,3 +1,5 @@
+import base64
+from io import BytesIO
 import hashlib, hmac, secrets
 from datetime import datetime, timedelta
 import qrcode, qrcode.image.svg
@@ -45,7 +47,16 @@ def verify_challenge(token):
     return True, "ok", c
 
 def render_qr_svg(token):
+    # Use standard PNG instead of SVG to avoid cloud server crashes
     qr = qrcode.QRCode(version=None, error_correction=qrcode.constants.ERROR_CORRECT_M,
-                       box_size=12, border=2, image_factory=qrcode.image.svg.SvgPathImage)
-    qr.add_data(token); qr.make(fit=True)
-    return qr.make_image(fill_color="#0A1F44", back_color="#FFFFFF").to_string().decode()
+                       box_size=12, border=2)
+    qr.add_data(token)
+    qr.make(fit=True)
+    img = qr.make_image(fill_color="#0A1F44", back_color="#FFFFFF")
+    
+    # Convert to Base64 so it can be sent directly to the browser
+    buffered = BytesIO()
+    img.save(buffered, format="PNG")
+    img_str = base64.b64encode(buffered.getvalue()).decode("utf-8")
+    
+    return f'<img src="data:image/png;base64,{img_str}" style="width:100%;height:100%;" />'
