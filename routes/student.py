@@ -1,53 +1,115 @@
-from flask import Blueprint, render_template, redirect, url_for, abort, current_app
+from datetime import datetime
+from flask import Blueprint, render_template, request, redirect, url_for, flash, jsonify
 from flask_login import login_required, current_user
-from models.user import Student
-from models.academic import Subject
-from models.attendance import AttendanceRecord
-from services import analytics_service
+
+from models import db
+from models.user import Student, User
+from models.academic import Enrollment, Subject, ClassSection
+from models.attendance import LectureSession, AttendanceRecord
+from services.qr_service import verify_challenge
 
 student_bp = Blueprint("student", __name__, template_folder="../templates/student")
 
-def _student():
-    if current_user.role != "student": abort(403)
-    return Student.query.filter_by(user_id=current_user.id).first_or_404()
-
-@student_bp.before_request
-def _gate():
-    if not current_user.is_authenticated: return redirect(url_for("auth.login"))
-    if current_user.role != "student": abort(403)
-
 @student_bp.route("/")
+@login_required
 def dashboard():
-    st = _student(); ov = analytics_service.overall_stats(st.id)
-    T = current_app.config["ATTENDANCE_THRESHOLD"]
-    return render_template("student/dashboard.html", student=st, overall=ov,
-                           threshold=int(T*100))
+    if current_user.role != "student":
+        return redirect(url_for("auth.login"))
+    
+    student = current_user.student
+    # Get enrollments to show subjects
+    enrollments = Enrollment.query.filter_by(student_id=student.id).all()
+    subjects = [e.subject for e in enrollments if e.subject]
+    
+    # Calculate overall attendance
+    total_sessions = 0
+    attended_sessions = 0
+    for e in enrollments:
+        sessions = LectureSession.query.filter_by(subject_id=e.subject_id, class_section_id=e.student.class_section_id, status="ended").all()
+        total_sessions += len(sessions)
+        for s in sessions:
+            if AttendanceRecord.query.filter_by(student_id=student.id, session_id=s.id, status="present").first():
+                attended_sessions += 1
+                
+    percentage = int((attended_sessions / total_sessions * 100)) if total_sessions > 0 else 0
+    
+    return render_template("student/dashboard.html", subjects=subjects, percentage=percentage, attended=attended_sessions, total=total_sessions)
 
-@student_bp.route("/scan")
-def scan():
-    return render_template("student/scanner.html", student=_student())
+@student_bp.route("/scan", methods=["GET", "POST"])
+@login_required
+def scan_qr():
+    if current_user.role != "student":
+        return redirect(url_for("auth.login"))
 
-@student_bp.route("/analytics")
-def analytics():
-    st = _student(); ov = analytics_service.overall_stats(st.id)
-    trend = analytics_service.monthly_trend(st.id)
-    T = current_app.config["ATTENDANCE_THRESHOLD"]
-    rows = []
-    for s in ov["subjects"]:
-        subj = Subject.query.get(s["subject_id"])
-        rows.append({"subject":subj, "stats":s,
-                     "needed":analytics_service.recovery_needed(s["attended"], s["conducted"]),
-                     "safe":analytics_service.safe_absences(s["attended"], s["conducted"]),
-                     "upcoming":analytics_service.upcoming_lectures(st.id, s["subject_id"], 5)})
-    return render_template("student/analytics.html", student=st, overall=ov,
-                           rows=rows, trend=trend, threshold=int(T*100))
+    if request.method == "POST":
+        # Try to get the token from form data, JSON, or URL params
+        token = request.form.get("token") 
+        if not token and request.is_json:
+            token = request.json.get("token")
+        if not token:
+            token = request.args.get("token")
 
-@student_bp.route("/profile")
-def profile():
-    return render_template("student/profile.html", student=_student())
+        if not token:
+            flash("No QR code data detected. Please scan again.", "error")
+            return render_template("student/scan.html")
 
-@student_bp.route("/result/<int:rid>")
-def result(rid):
-    st = _student(); r = AttendanceRecord.query.get_or_404(rid)
-    if r.student_id != st.id: abort(403)
-    return render_template("student/result.html", record=r)
+        # Verify the QR token
+        success, reason, challenge = verify_challenge(token)
+
+        if not success:
+            flash(f"❌ Scan failed: {reason}", "error")
+            return render_template("student/scan.html")
+
+        # Get the session and student objects
+        session = LectureSession.query.get(challenge.session_id)
+        student = current_user.student
+
+        if not session or not student:
+            flash("Invalid session or student profile.", "error")
+            return render_template("student/scan.html")
+
+        # Check if student is enrolled in this specific subject/class
+        is_enrolled = Enrollment.query.filter_by(
+            student_id=student.id,
+            subject_id=session.subject_id,
+            semester_id=session.class_section.semester_id
+        ).first()
+
+        if not is_enrolled:
+            flash("⚠️ You are not enrolled in this class section.", "error")
+            return render_template("student/scan.html")
+
+        # Check if already marked present
+        existing = AttendanceRecord.query.filter_by(
+            student_id=student.id, session_id=session.id
+        ).first()
+
+        if existing:
+            flash(f"✅ You are already marked present for {session.subject.name}.", "success")
+        else:
+            # Mark attendance!
+            record = AttendanceRecord(
+                student_id=student.id,
+                session_id=session.id,
+                status="present",
+                source="qr_scan",
+                scanned_at=datetime.utcnow()
+            )
+            db.session.add(record)
+            db.session.commit()
+            flash(f"🎉 SUCCESS! Attendance marked present for {session.subject.name}!", "success")
+
+        return redirect(url_for("student.dashboard"))
+
+    # GET request: just show the scanner page
+    return render_template("student/scan.html")
+
+@student_bp.route("/attendance")
+@login_required
+def attendance_history():
+    if current_user.role != "student":
+        return redirect(url_for("auth.login"))
+    
+    student = current_user.student
+    records = AttendanceRecord.query.filter_by(student_id=student.id).join(LectureSession).order_by(LectureSession.lecture_date.desc()).all()
+    return render_template("student/attendance.html", records=records)
