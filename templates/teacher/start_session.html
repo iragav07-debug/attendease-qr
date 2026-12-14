@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block page_title %}Start Session{% endblock %}
+{% block content %}
+<div class="card" style="max-width:600px"><form method="post" class="form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+  <label>Subject<select name="subject_id" required>
+    {% for s in subjects %}<option value="{{ s.id }}">{{ s.code }} — {{ s.name }}</option>{% endfor %}</select></label>
+  <label>Class<select name="class_section_id" required>
+    {% for c in classes %}<option value="{{ c.id }}">{{ c.code }} — {{ c.name }}</option>{% endfor %}</select></label>
+  <button class="btn btn-primary btn-block" type="submit">▶ Start Session & Show QR</button>
+</form></div>
+{% endblock %}

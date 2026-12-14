@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block page_title %}Students{% endblock %}
+{% block content %}
+<div class="card">
+  <div style="display:flex;justify-content:space-between;margin-bottom:14px">
+    <form method="get" style="display:flex;gap:8px">
+      <input type="text" name="q" value="{{ q }}" placeholder="Search..." style="padding:8px 12px;border-radius:8px;border:1px solid #E2E8F0"/>
+      <button class="btn btn-primary" type="submit">Search</button>
+    </form>
+    <a class="btn btn-primary" href="{{ url_for('admin.students_new') }}">+ New Student</a>
+  </div>
+  <table class="table"><thead><tr><th>Roll</th><th>Name</th><th>Username</th><th>Class</th><th>Status</th><th></th></tr></thead>
+  <tbody>{% for u in rows %}<tr>
+    <td>{{ u.student.roll_number }}</td><td>{{ u.full_name }}</td><td>{{ u.username }}</td>
+    <td>{{ u.student.class_section.code }}</td>
+    <td><span class="pill {{ 'ok' if u.is_active_user else 'danger' }}">{{ 'Active' if u.is_active_user else 'Inactive' }}</span></td>
+    <td><form method="post" action="{{ url_for('admin.students_toggle', uid=u.id) }}" style="display:inline">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+      <button class="btn btn-ghost">Toggle</button></form></td>
+  </tr>{% else %}<tr><td colspan="6" class="empty">No students.</td></tr>{% endfor %}</tbody></table>
+</div>
+{% endblock %}

@@ -1,0 +1,12 @@
+Flask
+Flask-SQLAlchemy
+Flask-Login
+Flask-WTF
+Flask-Limiter
+SQLAlchemy
+Werkzeug
+python-dotenv
+qrcode
+Pillow
+cryptography
+gunicorn

@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Scan QR{% endblock %}
+{% block page_title %}Scan Classroom QR{% endblock %}
+{% block content %}
+<div class="scanner-wrap"><div class="card scanner-card">
+  <h3>Point your camera at the classroom QR code</h3>
+  <div id="reader" class="reader"></div>
+  <div id="scanStatus" class="scan-status">Click "Start scanning"</div>
+  <div class="scanner-actions">
+    <button class="btn btn-primary" id="startBtn">Start scanning</button>
+    <button class="btn btn-ghost" id="stopBtn" disabled>Stop</button>
+  </div>
+  <p class="muted small">Each QR is valid for 30 seconds.</p>
+</div></div>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>window.CSRF_TOKEN = "{{ csrf_token() }}";</script>
+<script src="{{ url_for('static', filename='js/scanner.js') }}"></script>
+{% endblock %}

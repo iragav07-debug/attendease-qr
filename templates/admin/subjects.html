@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block page_title %}Subjects{% endblock %}
+{% block content %}
+<div class="card">
+  <div style="display:flex;justify-content:flex-end;margin-bottom:14px">
+    <a class="btn btn-primary" href="{{ url_for('admin.subjects_new') }}">+ New Subject</a></div>
+  <table class="table"><thead><tr><th>Code</th><th>Name</th><th>Credits</th><th>Sem</th><th>Teacher</th></tr></thead>
+  <tbody>{% for s in rows %}<tr>
+    <td>{{ s.code }}</td><td>{{ s.name }}</td><td>{{ s.credits }}</td>
+    <td>{{ s.semester.number }}</td><td>{{ s.teacher.user.full_name if s.teacher else '—' }}</td>
+  </tr>{% else %}<tr><td colspan="5" class="empty">No subjects.</td></tr>{% endfor %}</tbody></table>
+</div>
+{% endblock %}

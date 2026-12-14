@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block page_title %}New Timetable Slot{% endblock %}
+{% block content %}
+<div class="card" style="max-width:600px"><form method="post" class="form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+  <label>Class<select name="class_section_id" required>
+    {% for c in classes %}<option value="{{ c.id }}">{{ c.code }}</option>{% endfor %}</select></label>
+  <label>Subject<select name="subject_id" required>
+    {% for s in subjects %}<option value="{{ s.id }}">{{ s.code }}</option>{% endfor %}</select></label>
+  <label>Teacher<select name="teacher_id" required>
+    {% for t in teachers %}<option value="{{ t.id }}">{{ t.user.full_name }}</option>{% endfor %}</select></label>
+  <label>Weekday<select name="weekday" required>
+    <option value="1">Monday</option><option value="2">Tuesday</option>
+    <option value="3">Wednesday</option><option value="4">Thursday</option>
+    <option value="5">Friday</option><option value="6">Saturday</option><option value="7">Sunday</option></select></label>
+  <label>Start<input type="time" name="start_time" required/></label>
+  <label>End<input type="time" name="end_time" required/></label>
+  <label>Room<input name="room"/></label>
+  <button class="btn btn-primary" type="submit">Create</button>
+</form></div>
+{% endblock %}

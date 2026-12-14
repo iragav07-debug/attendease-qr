@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block page_title %}Attendance Records{% endblock %}
+{% block content %}
+<div class="card">
+  <table class="table"><thead><tr><th>Date</th><th>Subject</th><th>Student</th><th>Roll</th><th>Status</th></tr></thead>
+  <tbody>{% for r in rows %}<tr>
+    <td>{{ r.session.lecture_date }}</td><td>{{ r.session.subject.code }}</td>
+    <td>{{ r.student.user.full_name }}</td><td>{{ r.student.roll_number }}</td>
+    <td><span class="pill {{ 'ok' if r.status=='present' else 'danger' }}">{{ r.status }}</span></td>
+  </tr>{% else %}<tr><td colspan="5" class="empty">No records.</td></tr>{% endfor %}</tbody></table>
+</div>
+{% endblock %}

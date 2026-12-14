@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}Live QR · {{ session.subject.name }}{% endblock %}
+{% block page_title %}Live: {{ session.subject.code }} · {{ session.class_section.code }}{% endblock %}
+{% block content %}
+<div class="live-qr-wrap">
+  <div class="live-qr-card">
+    <div class="live-qr-header">
+      <div><div class="live-subject">{{ session.subject.name }}</div>
+        <div class="live-meta">{{ session.class_section.code }} · {{ session.lecture_date.isoformat() }}</div></div>
+      <div class="live-counts">
+        <div class="count"><span class="count-value" id="presentCount">0</span><span class="count-label">Present</span></div>
+        <div class="count"><span class="count-value" id="pendingCount">0</span><span class="count-label">Pending</span></div>
+      </div>
+    </div>
+    <div class="qr-stage">
+      <div id="qrContainer" class="qr-box"></div>
+      <div class="countdown"><div class="countdown-ring" id="ring"></div>
+        <div class="countdown-text" id="countdown">30</div></div>
+    </div>
+    <div class="live-actions">
+      <form method="post" action="{{ url_for('teacher.end_session', sid=session.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+        <button class="btn btn-danger" type="submit">End session</button></form>
+      <a class="btn btn-ghost" href="{{ url_for('teacher.dashboard') }}">Back</a>
+    </div>
+  </div>
+  <div class="card roster-card"><h3>Live roster</h3><div id="roster" class="roster"></div></div>
+</div>
+<script>window.LIVE_SESSION_ID = {{ session.id }}; window.LIVE_ROTATION = 30;</script>
+<script src="{{ url_for('static', filename='js/live_qr.js') }}"></script>
+{% endblock %}

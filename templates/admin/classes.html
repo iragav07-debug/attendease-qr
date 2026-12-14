@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block page_title %}Classes{% endblock %}
+{% block content %}
+<div class="card">
+  <div style="display:flex;justify-content:flex-end;margin-bottom:14px">
+    <a class="btn btn-primary" href="{{ url_for('admin.classes_new') }}">+ New Class</a></div>
+  <table class="table"><thead><tr><th>Code</th><th>Name</th><th>Department</th><th>Semester</th></tr></thead>
+  <tbody>{% for c in rows %}<tr>
+    <td>{{ c.code }}</td><td>{{ c.name }}</td><td>{{ c.department.code }}</td><td>{{ c.semester.number }}</td>
+  </tr>{% else %}<tr><td colspan="4" class="empty">No classes.</td></tr>{% endfor %}</tbody></table>
+</div>
+{% endblock %}

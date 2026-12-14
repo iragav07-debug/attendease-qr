@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block page_title %}New Enrollment{% endblock %}
+{% block content %}
+<div class="card" style="max-width:600px"><form method="post" class="form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+  <label>Student<select name="student_id" required>
+    {% for s in students %}<option value="{{ s.id }}">{{ s.user.full_name }} ({{ s.roll_number }})</option>{% endfor %}</select></label>
+  <label>Subject<select name="subject_id" required>
+    {% for s in subjects %}<option value="{{ s.id }}">{{ s.code }} — {{ s.name }}</option>{% endfor %}</select></label>
+  <button class="btn btn-primary" type="submit">Enroll</button>
+</form></div>
+{% endblock %}

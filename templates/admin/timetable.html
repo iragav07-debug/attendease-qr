@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block page_title %}Timetable{% endblock %}
+{% block content %}
+{% set days = {1:'Mon',2:'Tue',3:'Wed',4:'Thu',5:'Fri',6:'Sat',7:'Sun'} %}
+<div class="card">
+  <div style="display:flex;justify-content:flex-end;margin-bottom:14px">
+    <a class="btn btn-primary" href="{{ url_for('admin.timetable_new') }}">+ New Slot</a></div>
+  <table class="table"><thead><tr><th>Class</th><th>Subject</th><th>Teacher</th><th>Day</th><th>Time</th><th>Room</th></tr></thead>
+  <tbody>{% for t in rows %}<tr>
+    <td>{{ t.class_section.code }}</td><td>{{ t.subject.code }}</td>
+    <td>{{ t.teacher.user.full_name }}</td><td>{{ days[t.weekday] }}</td>
+    <td>{{ t.start_time.strftime('%H:%M') }}–{{ t.end_time.strftime('%H:%M') }}</td>
+    <td>{{ t.room or '—' }}</td>
+  </tr>{% else %}<tr><td colspan="6" class="empty">No slots.</td></tr>{% endfor %}</tbody></table>
+</div>
+{% endblock %}

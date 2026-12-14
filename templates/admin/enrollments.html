@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block page_title %}Enrollments{% endblock %}
+{% block content %}
+<div class="card">
+  <div style="display:flex;justify-content:flex-end;margin-bottom:14px">
+    <a class="btn btn-primary" href="{{ url_for('admin.enrollments_new') }}">+ New Enrollment</a></div>
+  <table class="table"><thead><tr><th>Student</th><th>Roll</th><th>Subject</th></tr></thead>
+  <tbody>{% for e in rows %}<tr>
+    <td>{{ e.student.user.full_name }}</td><td>{{ e.student.roll_number }}</td>
+    <td>{{ e.subject.code }} — {{ e.subject.name }}</td>
+  </tr>{% else %}<tr><td colspan="3" class="empty">No enrollments.</td></tr>{% endfor %}</tbody></table>
+</div>
+{% endblock %}

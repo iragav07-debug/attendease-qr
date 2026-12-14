@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block page_title %}Analytics & Recovery{% endblock %}
+{% block content %}
+<section class="card"><h3>Overall</h3>
+  <div class="grid grid-4">
+    <div class="stat"><div class="stat-label">Conducted</div><div class="stat-value">{{ overall.conducted }}</div></div>
+    <div class="stat"><div class="stat-label">Attended</div><div class="stat-value">{{ overall.attended }}</div></div>
+    <div class="stat"><div class="stat-label">Missed</div><div class="stat-value">{{ overall.missed }}</div></div>
+    <div class="stat"><div class="stat-label">Percentage</div><div class="stat-value">{{ '%.1f'|format(overall.percentage) }}%</div></div>
+  </div>
+</section>
+<section class="card"><h3>Subject-wise Recovery & Safe-Leave</h3>
+  <div class="grid grid-2">{% for r in rows %}
+    <div class="recovery-card"><h4>{{ r.subject.name }} ({{ r.subject.code }})</h4>
+      <div class="kv"><span>Attended</span><strong>{{ r.stats.attended }}/{{ r.stats.conducted }}</strong></div>
+      <div class="kv"><span>Current %</span><strong>{{ '%.1f'|format(r.stats.percentage) }}%</strong></div>
+      {% if r.stats.percentage < threshold %}
+        <div class="alert alert-danger">Below {{ threshold }}%. Attend next <strong>{{ r.needed }}</strong> class(es) consecutively.</div>
+      {% elif r.stats.percentage == threshold %}
+        <div class="alert alert-warn">At {{ threshold }}%. Can miss <strong>{{ r.safe }}</strong> more.</div>
+      {% else %}
+        <div class="alert alert-ok">Safe to miss <strong>{{ r.safe }}</strong> more class(es).</div>
+      {% endif %}
+      {% if r.upcoming %}<div class="upcoming"><strong>Next lectures:</strong>
+        <ul>{% for u in r.upcoming %}<li>{{ u.date }} · {{ u.start }}–{{ u.end }}</li>{% endfor %}</ul></div>{% endif %}
+    </div>{% else %}<p class="empty">No enrollments.</p>{% endfor %}</div>
+</section>
+<section class="card"><h3>Monthly trend</h3><canvas id="trendChart" height="100"></canvas></section>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>window.TREND = {{ trend|tojson }}; window.THRESHOLD = {{ threshold }};</script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+{% endblock %}

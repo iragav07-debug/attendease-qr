@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block page_title %}New Teacher{% endblock %}
+{% block content %}
+<div class="card" style="max-width:600px"><form method="post" class="form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+  <label>Full name<input name="full_name" required/></label>
+  <label>Email<input type="email" name="email" required/></label>
+  <label>Username<input name="username" required/></label>
+  <label>Employee ID<input name="employee_id" required/></label>
+  <label>Department<select name="department_id" required>
+    {% for d in departments %}<option value="{{ d.id }}">{{ d.code }}</option>{% endfor %}</select></label>
+  <label>Password (blank = auto)<input type="text" name="password"/></label>
+  <button class="btn btn-primary" type="submit">Create</button>
+</form></div>
+{% endblock %}

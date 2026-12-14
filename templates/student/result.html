@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block page_title %}Attendance Recorded{% endblock %}
+{% block content %}
+<div class="result-wrap"><div class="card result-card">
+  <div class="result-icon ok">✓</div>
+  <h2>Attendance marked — Present</h2>
+  <dl class="result-details">
+    <dt>Subject</dt><dd>{{ record.session.subject.name }}</dd>
+    <dt>Class</dt><dd>{{ record.session.class_section.code }}</dd>
+    <dt>Date</dt><dd>{{ record.session.lecture_date.isoformat() }}</dd>
+    <dt>Time</dt><dd>{{ record.recorded_at.strftime('%H:%M:%S') }}</dd>
+    <dt>Status</dt><dd><span class="pill ok">Present</span></dd>
+  </dl>
+  <a class="btn btn-primary" href="{{ url_for('student.dashboard') }}">Back to dashboard</a>
+</div></div>
+{% endblock %}

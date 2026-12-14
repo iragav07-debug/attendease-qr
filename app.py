@@ -1,0 +1,53 @@
+import os
+
+from flask import Flask, render_template, redirect, url_for
+from flask_login import current_user, LoginManager
+from flask_wtf.csrf import CSRFProtect
+from config import Config
+from models import db
+from models.user import User
+
+login_manager = LoginManager()
+csrf = CSRFProtect()
+
+def create_app():
+    app = Flask(__name__)
+    app.config.from_object(Config)
+    db.init_app(app)
+    login_manager.init_app(app)
+    csrf.init_app(app)
+    login_manager.login_view = "auth.login"
+
+    @login_manager.user_loader
+    def load_user(uid):
+        return User.query.get(int(uid))
+
+    from routes import register_blueprints
+    from routes.errors import register_error_handlers
+    register_blueprints(app)
+    register_error_handlers(app)
+
+    @app.context_processor
+    def inject_globals():
+        return {"current_user": current_user,
+                "threshold_pct": int(app.config["ATTENDANCE_THRESHOLD"]*100),
+                "app_name": "AttendEase"}
+
+    @app.route("/")
+    def index():
+        if not current_user.is_authenticated:
+            return redirect(url_for("auth.login"))
+        r = current_user.role
+        if r == "admin": return redirect(url_for("admin.dashboard"))
+        if r == "teacher": return redirect(url_for("teacher.dashboard"))
+        if r == "student": return redirect(url_for("student.dashboard"))
+        return redirect(url_for("auth.login"))
+
+    return app
+
+if __name__ == "__main__":
+    app = create_app()
+    with app.app_context():
+        db.create_all()
+    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 8000)), 
+            debug=os.getenv("FLASK_DEBUG", "0") == "1")

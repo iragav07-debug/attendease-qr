@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block page_title %}My Profile{% endblock %}
+{% block content %}
+<div class="card" style="max-width:600px">
+  <h3>{{ current_user.full_name }}</h3>
+  <div class="kv"><span>Username</span><strong>{{ current_user.username }}</strong></div>
+  <div class="kv"><span>Email</span><strong>{{ current_user.email }}</strong></div>
+  <div class="kv"><span>Roll</span><strong>{{ student.roll_number }}</strong></div>
+  <div class="kv"><span>Class</span><strong>{{ student.class_section.code }}</strong></div>
+  <div class="kv"><span>Semester</span><strong>{{ student.semester.number }}</strong></div>
+</div>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block page_title %}Teachers{% endblock %}
+{% block content %}
+<div class="card">
+  <div style="display:flex;justify-content:flex-end;margin-bottom:14px">
+    <a class="btn btn-primary" href="{{ url_for('admin.teachers_new') }}">+ New Teacher</a></div>
+  <table class="table"><thead><tr><th>Emp ID</th><th>Name</th><th>Username</th><th>Department</th></tr></thead>
+  <tbody>{% for u in rows %}<tr>
+    <td>{{ u.teacher.employee_id }}</td><td>{{ u.full_name }}</td>
+    <td>{{ u.username }}</td><td>{{ u.teacher.department.name }}</td>
+  </tr>{% else %}<tr><td colspan="4" class="empty">No teachers.</td></tr>{% endfor %}</tbody></table>
+</div>
+{% endblock %}

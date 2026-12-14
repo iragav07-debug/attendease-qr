@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block page_title %}Administrator Dashboard{% endblock %}
+{% block content %}
+<section class="grid grid-4">
+  <div class="card stat"><div class="stat-label">Students</div><div class="stat-value">{{ stats.students }}</div></div>
+  <div class="card stat"><div class="stat-label">Teachers</div><div class="stat-value">{{ stats.teachers }}</div></div>
+  <div class="card stat"><div class="stat-label">Subjects</div><div class="stat-value">{{ stats.subjects }}</div></div>
+  <div class="card stat"><div class="stat-label">Sessions today</div><div class="stat-value">{{ stats.sessions_today }}</div></div>
+  <div class="card stat"><div class="stat-label">Attendance today</div><div class="stat-value">{{ stats.records_today }}</div></div>
+  <div class="card stat stat-warn"><div class="stat-label">Below {{ threshold_pct }}%</div><div class="stat-value">{{ stats.below_threshold }}</div></div>
+  <div class="card stat"><div class="stat-label">Live sessions</div><div class="stat-value">{{ live|length }}</div></div>
+</section>
+<div class="two-col">
+  <div class="card"><h3>Live sessions</h3>
+    {% if live %}<table class="table"><thead><tr><th>Subject</th><th>Class</th><th>Teacher</th></tr></thead>
+    <tbody>{% for s in live %}<tr><td>{{ s.subject.code }}</td><td>{{ s.class_section.code }}</td><td>{{ s.teacher.user.full_name }}</td></tr>{% endfor %}</tbody></table>
+    {% else %}<p class="empty">No live sessions.</p>{% endif %}
+  </div>
+  <div class="card"><h3>Recent activity</h3>
+    <ul class="activity">{% for a in recent %}<li><strong>{{ a.action }}</strong> · {{ a.created_at.strftime('%H:%M %d %b') }}</li>
+    {% else %}<li class="empty">No activity.</li>{% endfor %}</ul>
+  </div>
+</div>
+{% endblock %}

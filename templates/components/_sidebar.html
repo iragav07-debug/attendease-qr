@@ -1,0 +1,27 @@
+<aside class="sidebar" id="sidebar">
+  <div class="brand"><div class="brand-mark">A</div>
+    <div class="brand-text"><div class="brand-name">AttendEase</div>
+      <div class="brand-sub">Smart QR Attendance</div></div></div>
+  <nav class="nav">
+  {% if current_user.role == 'admin' %}
+    <a class="nav-item" href="{{ url_for('admin.dashboard') }}">📊 Dashboard</a>
+    <a class="nav-item" href="{{ url_for('admin.students') }}">🎓 Students</a>
+    <a class="nav-item" href="{{ url_for('admin.teachers') }}">👨‍🏫 Teachers</a>
+    <a class="nav-item" href="{{ url_for('admin.classes') }}">🏫 Classes</a>
+    <a class="nav-item" href="{{ url_for('admin.subjects') }}">📚 Subjects</a>
+    <a class="nav-item" href="{{ url_for('admin.enrollments') }}">🔗 Enrollments</a>
+    <a class="nav-item" href="{{ url_for('admin.timetable') }}">🗓 Timetable</a>
+    <a class="nav-item" href="{{ url_for('admin.attendance_records') }}">✅ Attendance</a>
+    <a class="nav-item" href="{{ url_for('admin.audit') }}">🛡 Audit</a>
+  {% elif current_user.role == 'teacher' %}
+    <a class="nav-item" href="{{ url_for('teacher.dashboard') }}">📊 Dashboard</a>
+    <a class="nav-item" href="{{ url_for('teacher.start_session') }}">▶ Start Session</a>
+  {% elif current_user.role == 'student' %}
+    <a class="nav-item" href="{{ url_for('student.dashboard') }}">📊 Dashboard</a>
+    <a class="nav-item" href="{{ url_for('student.scan') }}">📷 Scan QR</a>
+    <a class="nav-item" href="{{ url_for('student.analytics') }}">📈 Analytics</a>
+    <a class="nav-item" href="{{ url_for('student.profile') }}">👤 Profile</a>
+  {% endif %}
+  </nav>
+  <div class="sidebar-foot">v1.0 · {{ current_user.role|title }}</div>
+</aside>

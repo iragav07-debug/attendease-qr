@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block page_title %}New Student{% endblock %}
+{% block content %}
+<div class="card" style="max-width:600px"><form method="post" class="form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+  <label>Full name<input name="full_name" required/></label>
+  <label>Email<input type="email" name="email" required/></label>
+  <label>Username<input name="username" required/></label>
+  <label>Roll number<input name="roll_number" required/></label>
+  <label>Class<select name="class_section_id" required>
+    {% for c in classes %}<option value="{{ c.id }}">{{ c.code }}</option>{% endfor %}</select></label>
+  <label>Semester<select name="semester_id" required>
+    {% for s in semesters %}<option value="{{ s.id }}">Sem {{ s.number }}</option>{% endfor %}</select></label>
+  <label>Admission year<input type="number" name="admission_year" value="2024" required/></label>
+  <label>Password (blank = auto)<input type="text" name="password"/></label>
+  <button class="btn btn-primary" type="submit">Create</button>
+</form></div>
+{% endblock %}
