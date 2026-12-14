@@ -65,10 +65,10 @@ with app.app_context():
     db.create_all()
     
     # 2. Automatically create the Admin account if it doesn't exist
-    if not User.query.filter_by(username='admin').first():
+    if not User.query.filter_by(username='Ragav').first():
         admin = User(
             email="admin@college.edu", 
-            username="admin",
+            username="Ragav",
             full_name="System Admin", 
             role="admin"
         )
@@ -77,6 +77,27 @@ with app.app_context():
         db.session.commit()
         print("✅ Auto-created default admin user successfully!")
 # -------------------------------------
+
+# --- MAGIC SETUP ROUTE ---
+@app.route('/setup-database')
+def setup_database():
+    with app.app_context():
+        db.create_all()
+        # Check if admin exists, if not, create it
+        if not User.query.filter_by(username='Ragav').first():
+            admin = User(
+                email="admin@college.edu", 
+                username="admin",
+                full_name="System Admin", 
+                role="admin",
+                is_active_user=True
+            )
+            admin.set_password("admin12345678")
+            db.session.add(admin)
+            db.session.commit()
+            return "<h1 style='color:green; text-align:center; margin-top:50px;'>✅ SUCCESS! Admin user created. <br><a href='/login'>Click here to Login</a></h1>"
+        return "<h1 style='color:orange; text-align:center; margin-top:50px;'>⚠️ Admin already exists. <br><a href='/login'>Click here to Login</a></h1>"
+# -------------------------
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 8000)), 
