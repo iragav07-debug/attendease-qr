@@ -1,6 +1,6 @@
 import os
 
-from flask import Flask, render_template, redirect, url_for
+from flask import Flask, app, render_template, redirect, url_for
 from flask_login import current_user, LoginManager
 from flask_wtf.csrf import CSRFProtect
 from config import Config
@@ -45,9 +45,11 @@ def create_app():
 
     return app
 
-if __name__ == "__main__":
+   
     app = create_app()
-    with app.app_context():
-        db.create_all()
-    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 8000)), 
-            debug=os.getenv("FLASK_DEBUG", "0") == "1")
+
+    if __name__ == "__main__":
+        with app.app_context():
+           db.create_all()
+        app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 8000)), 
+               debug=os.getenv("FLASK_DEBUG", "0") == "1")
