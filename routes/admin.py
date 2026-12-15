@@ -9,8 +9,6 @@ from models.academic import (Department, ClassSection, Subject, Semester,
                              AcademicYear, Enrollment, TimetableSlot)
 from models.attendance import LectureSession, AttendanceRecord
 from models.audit import AuditLog
-from services.audit_service import log_audit
-from services import analytics_service
 
 admin_bp = Blueprint("admin", __name__, template_folder="../templates/admin")
 
@@ -32,14 +30,6 @@ def dashboard():
         "records_today": AttendanceRecord.query.join(LectureSession).filter(LectureSession.lecture_date==today).count(),
         "below_threshold": 0,
     }
-    try:
-        thr = float(current_app.config.get("ATTENDANCE_THRESHOLD", 0.80)) * 100
-        below = 0
-        for s in Student.query.all():
-            ov = analytics_service.overall_stats(s.id)
-            if ov["conducted"] > 0 and ov["percentage"] < thr: below += 1
-        stats["below_threshold"] = below
-    except: pass
     live = LectureSession.query.filter_by(status="active").all()
     recent = AuditLog.query.order_by(AuditLog.created_at.desc()).limit(15).all()
     return render_template("admin/dashboard.html", stats=stats, live=live, recent=recent)
@@ -63,7 +53,6 @@ def students_new():
                         semester_id=int(request.form["semester_id"]),
                         admission_year=int(request.form["admission_year"]))
             db.session.add(s); db.session.commit()
-            log_audit(user_id=current_user.id, action="student_created", target_id=u.id)
             flash(f"Student created! Password: {pw}", "success")
             return redirect(url_for("admin.students"))
         except Exception as e:
@@ -219,9 +208,9 @@ def semesters_delete(sid):
 # --- ENROLLMENTS ---
 @admin_bp.route("/enrollments")
 def enrollments():
-    # Simple query that won't crash the HTML
     rows = Enrollment.query.all()
     return render_template("admin/enrollments.html", rows=rows)
+
 @admin_bp.route("/enrollments/new", methods=["GET", "POST"])
 def enrollments_new():
     if request.method == "POST":

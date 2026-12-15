@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}New Semester{% endblock %}
+{% block content %}
+<h2>Add New Semester</h2>
+<form method="POST" style="background:white; padding:20px; border-radius:8px; max-width:500px;">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label style="display:block; margin-top:10px;">Semester Number (e.g., 5)</label>
+    <input type="number" name="number" required style="width:100%; padding:8px;">
+    
+    <button type="submit" class="btn btn-primary" style="margin-top:15px;">Add Semester</button>
+    <a href="{{ url_for('admin.semesters') }}" class="btn btn-ghost" style="margin-top:15px;">Cancel</a>
+</form>
+{% endblock %}
