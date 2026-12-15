@@ -1,13 +1,21 @@
 {% extends 'base.html' %}
-{% block page_title %}Subjects{% endblock %}
+{% block title %}Subjects{% endblock %}
 {% block content %}
-<div class="card">
-  <div style="display:flex;justify-content:flex-end;margin-bottom:14px">
-    <a class="btn btn-primary" href="{{ url_for('admin.subjects_new') }}">+ New Subject</a></div>
-  <table class="table"><thead><tr><th>Code</th><th>Name</th><th>Credits</th><th>Sem</th><th>Teacher</th></tr></thead>
-  <tbody>{% for s in rows %}<tr>
-    <td>{{ s.code }}</td><td>{{ s.name }}</td><td>{{ s.credits }}</td>
-    <td>{{ s.semester.number }}</td><td>{{ s.teacher.user.full_name if s.teacher else '—' }}</td>
-  </tr>{% else %}<tr><td colspan="5" class="empty">No subjects.</td></tr>{% endfor %}</tbody></table>
-</div>
+<h2>Subjects</h2>
+<a href="{{ url_for('admin.subjects_new') }}" class="btn btn-primary" style="margin-bottom:16px;">+ New Subject</a>
+<table style="width:100%; background:white; border-collapse:collapse;">
+    <tr style="background:#f8f9fa; text-align:left;"><th style="padding:10px;">Code</th><th style="padding:10px;">Name</th><th style="padding:10px;">Actions</th></tr>
+    {% for s in rows %}
+    <tr style="border-bottom:1px solid #eee;">
+        <td style="padding:10px;">{{ s.code }}</td>
+        <td style="padding:10px;">{{ s.name }}</td>
+        <td style="padding:10px;">
+            <form method="POST" action="{{ url_for('admin.subjects_delete', sid=s.id) }}" style="display:inline;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Delete?')">Delete</button>
+            </form>
+        </td>
+    </tr>
+    {% endfor %}
+</table>
 {% endblock %}
