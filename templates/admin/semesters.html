@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}Semesters{% endblock %}
+{% block content %}
+<h2>Semesters</h2>
+<a href="{{ url_for('admin.semesters_new') }}" class="btn btn-primary" style="margin-bottom:16px;">+ New Semester</a>
+<table style="width:100%; background:white; border-collapse:collapse;">
+    <tr style="background:#f8f9fa; text-align:left;"><th style="padding:10px;">Number</th><th style="padding:10px;">Actions</th></tr>
+    {% for s in rows %}
+    <tr style="border-bottom:1px solid #eee;">
+        <td style="padding:10px;">Semester {{ s.number }}</td>
+        <td style="padding:10px;">
+            <form method="POST" action="{{ url_for('admin.semesters_delete', sid=s.id) }}" style="display:inline;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Delete?')">Delete</button>
+            </form>
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+{% endblock %}
