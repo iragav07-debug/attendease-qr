@@ -1,21 +1,42 @@
 {% extends 'base.html' %}
-{% block page_title %}New Timetable Slot{% endblock %}
+{% block title %}New Timetable Slot{% endblock %}
 {% block content %}
-<div class="card" style="max-width:600px"><form method="post" class="form">
-  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
-  <label>Class<select name="class_section_id" required>
-    {% for c in classes %}<option value="{{ c.id }}">{{ c.code }}</option>{% endfor %}</select></label>
-  <label>Subject<select name="subject_id" required>
-    {% for s in subjects %}<option value="{{ s.id }}">{{ s.code }}</option>{% endfor %}</select></label>
-  <label>Teacher<select name="teacher_id" required>
-    {% for t in teachers %}<option value="{{ t.id }}">{{ t.user.full_name }}</option>{% endfor %}</select></label>
-  <label>Weekday<select name="weekday" required>
-    <option value="1">Monday</option><option value="2">Tuesday</option>
-    <option value="3">Wednesday</option><option value="4">Thursday</option>
-    <option value="5">Friday</option><option value="6">Saturday</option><option value="7">Sunday</option></select></label>
-  <label>Start<input type="time" name="start_time" required/></label>
-  <label>End<input type="time" name="end_time" required/></label>
-  <label>Room<input name="room"/></label>
-  <button class="btn btn-primary" type="submit">Create</button>
-</form></div>
+<h2>Add Timetable Slot</h2>
+<form method="POST" style="background:white; padding:20px; border-radius:8px; max-width:500px;">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    
+    <label style="display:block; margin-top:10px;">Class</label>
+    <select name="class_section_id" required style="width:100%; padding:8px;">
+        {% for c in classes %}<option value="{{ c.id }}">{{ c.code }} - {{ c.name }}</option>{% endfor %}
+    </select>
+    
+    <label style="display:block; margin-top:10px;">Subject</label>
+    <select name="subject_id" required style="width:100%; padding:8px;">
+        {% for s in subjects %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}
+    </select>
+    
+    <label style="display:block; margin-top:10px;">Teacher</label>
+    <select name="teacher_id" required style="width:100%; padding:8px;">
+        {% for t in teachers %}<option value="{{ t.id }}">{{ t.user.full_name }}</option>{% endfor %}
+    </select>
+    
+    <label style="display:block; margin-top:10px;">Day</label>
+    <select name="weekday" required style="width:100%; padding:8px;">
+        <option value="0">Monday</option><option value="1">Tuesday</option>
+        <option value="2">Wednesday</option><option value="3">Thursday</option>
+        <option value="4">Friday</option><option value="5">Saturday</option>
+    </select>
+    
+    <label style="display:block; margin-top:10px;">Start Time</label>
+    <input type="time" name="start_time" required style="width:100%; padding:8px;">
+    
+    <label style="display:block; margin-top:10px;">End Time</label>
+    <input type="time" name="end_time" required style="width:100%; padding:8px;">
+    
+    <label style="display:block; margin-top:10px;">Room (optional)</label>
+    <input type="text" name="room" style="width:100%; padding:8px;">
+    
+    <button type="submit" class="btn btn-primary" style="margin-top:15px;">Add Slot</button>
+    <a href="{{ url_for('admin.timetable') }}" class="btn btn-ghost" style="margin-top:15px;">Cancel</a>
+</form>
 {% endblock %}

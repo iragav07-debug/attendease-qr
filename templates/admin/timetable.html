@@ -1,16 +1,33 @@
 {% extends 'base.html' %}
-{% block page_title %}Timetable{% endblock %}
+{% block title %}Timetable{% endblock %}
 {% block content %}
-{% set days = {1:'Mon',2:'Tue',3:'Wed',4:'Thu',5:'Fri',6:'Sat',7:'Sun'} %}
-<div class="card">
-  <div style="display:flex;justify-content:flex-end;margin-bottom:14px">
-    <a class="btn btn-primary" href="{{ url_for('admin.timetable_new') }}">+ New Slot</a></div>
-  <table class="table"><thead><tr><th>Class</th><th>Subject</th><th>Teacher</th><th>Day</th><th>Time</th><th>Room</th></tr></thead>
-  <tbody>{% for t in rows %}<tr>
-    <td>{{ t.class_section.code }}</td><td>{{ t.subject.code }}</td>
-    <td>{{ t.teacher.user.full_name }}</td><td>{{ days[t.weekday] }}</td>
-    <td>{{ t.start_time.strftime('%H:%M') }}–{{ t.end_time.strftime('%H:%M') }}</td>
-    <td>{{ t.room or '—' }}</td>
-  </tr>{% else %}<tr><td colspan="6" class="empty">No slots.</td></tr>{% endfor %}</tbody></table>
-</div>
+<h2>Timetable</h2>
+<a href="{{ url_for('admin.timetable_new') }}" class="btn btn-primary" style="margin-bottom:16px;">+ New Slot</a>
+{% if rows %}
+<table style="width:100%; background:white; border-collapse:collapse;">
+    <tr style="background:#f8f9fa; text-align:left;">
+        <th style="padding:10px;">Class</th><th style="padding:10px;">Subject</th>
+        <th style="padding:10px;">Teacher</th><th style="padding:10px;">Day</th>
+        <th style="padding:10px;">Time</th><th style="padding:10px;">Room</th><th style="padding:10px;">Actions</th>
+    </tr>
+    {% for t in rows %}
+    <tr style="border-bottom:1px solid #eee;">
+        <td style="padding:10px;">{{ t.class_section.code }}</td>
+        <td style="padding:10px;">{{ t.subject.name }}</td>
+        <td style="padding:10px;">{{ t.teacher.user.full_name }}</td>
+        <td style="padding:10px;">{{ ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][t.weekday] }}</td>
+        <td style="padding:10px;">{{ t.start_time.strftime('%H:%M') }} - {{ t.end_time.strftime('%H:%M') }}</td>
+        <td style="padding:10px;">{{ t.room or '-' }}</td>
+        <td style="padding:10px;">
+            <form method="POST" action="{{ url_for('admin.timetable_delete', tid=t.id) }}" style="display:inline;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Delete?')">Delete</button>
+            </form>
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+{% else %}
+<p style="color:#666;">No timetable slots yet. Click "+ New Slot" to add one.</p>
+{% endif %}
 {% endblock %}

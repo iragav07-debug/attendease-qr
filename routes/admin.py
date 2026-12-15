@@ -283,3 +283,42 @@ def audit():
         return render_template("admin/audit.html", rows=rows)
     except Exception:
         return render_template("admin/audit.html", rows=[])
+    # --- TIMETABLE ---
+@admin_bp.route("/timetable")
+def timetable():
+    try:
+        rows = TimetableSlot.query.join(ClassSection).join(Subject).join(Teacher).order_by(ClassSection.code, TimetableSlot.weekday, TimetableSlot.start_time).all()
+        return render_template("admin/timetable.html", rows=rows)
+    except Exception:
+        return render_template("admin/timetable.html", rows=[])
+
+@admin_bp.route("/timetable/new", methods=["GET", "POST"])
+def timetable_new():
+    if request.method == "POST":
+        try:
+            t = TimetableSlot(
+                class_section_id=int(request.form["class_section_id"]),
+                subject_id=int(request.form["subject_id"]),
+                teacher_id=int(request.form["teacher_id"]),
+                weekday=int(request.form["weekday"]),
+                start_time=datetime.strptime(request.form["start_time"], "%H:%M").time(),
+                end_time=datetime.strptime(request.form["end_time"], "%H:%M").time(),
+                room=request.form.get("room", "").strip() or None
+            )
+            db.session.add(t); db.session.commit()
+            flash("Timetable slot created.", "success")
+            return redirect(url_for("admin.timetable"))
+        except Exception as e:
+            db.session.rollback()
+            flash(f"Error: {str(e)}", "error")
+    return render_template("admin/timetable_new.html",
+                           classes=ClassSection.query.all(),
+                           subjects=Subject.query.all(),
+                           teachers=Teacher.query.join(User).order_by(User.full_name).all())
+
+@admin_bp.route("/timetable/<int:tid>/delete", methods=["POST"])
+def timetable_delete(tid):
+    t = TimetableSlot.query.get_or_404(tid)
+    db.session.delete(t); db.session.commit()
+    flash("Timetable slot deleted.", "success")
+    return redirect(url_for("admin.timetable"))
