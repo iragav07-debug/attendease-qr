@@ -84,7 +84,7 @@ def qr_image(sid):
     q = qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M, box_size=10, border=4)
     q.add_data(challenge.token)
     q.make(fit=True)
-    im = q.make_image(fill_color="black", back_color="white")
+    im = q.make_image(fill_color="#8B5CF6", back_color="white")
     buf = BytesIO()
     im.save(buf, format="PNG")
     return Response(buf.getvalue(), mimetype="image/png")
