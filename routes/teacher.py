@@ -5,7 +5,7 @@ from flask_login import login_required, current_user
 
 from models import db
 from models.user import Teacher, Student, User
-from models.academic import Subject, ClassSection, Enrollment
+from models.academic import Subject, ClassSection, Enrollment, TimetableSlot
 from models.attendance import LectureSession, AttendanceRecord
 from services.qr_service import generate_challenge, render_qr_svg
 
@@ -56,15 +56,32 @@ def live_qr(sid):
         session = LectureSession.query.get_or_404(sid)
         challenge = generate_challenge(session)
         rotation = current_app.config.get("QR_ROTATION_SECONDS", 30)
-        present_ids = {r.student_id for r in AttendanceRecord.query.filter_by(session_id=session.id).all()}
-        try:
-            enrolled = Enrollment.query.filter_by(subject_id=session.subject_id, semester_id=session.class_section.semester_id).all()
-            total = len(enrolled)
-        except Exception: 
-            total = 0
+        enrolled = Enrollment.query.filter_by(
+            subject_id=session.subject_id,
+            semester_id=session.class_section.semester_id
+        ).all()
+        present_ids = {
+            record.student_id
+            for record in AttendanceRecord.query.filter_by(
+                session_id=session.id, status="present"
+            ).all()
+        }
+        present_names = []
+        absent_names = []
+        for enrollment in enrolled:
+            student = enrollment.student
+            name = student.user.full_name if student and student.user else "Unknown"
+            if enrollment.student_id in present_ids:
+                present_names.append(name)
+            else:
+                absent_names.append(name)
+
         return render_template("teacher/live_qr.html", session=session, challenge=challenge,
                                rotation=rotation,
-                               present_count=len(present_ids), pending_count=max(total - len(present_ids), 0))
+                               present_count=len(present_names),
+                               pending_count=len(absent_names),
+                               present_names=present_names,
+                               absent_names=absent_names)
     except Exception as e:
         # THIS IS THE MAGIC PART: It prints the real error on the screen
         error_details = traceback.format_exc()
@@ -88,7 +105,18 @@ def qr_image(sid):
         error_details = traceback.format_exc()
         print("QR IMAGE CRASH:", error_details)
         return f"<h1 style='color:red'>Image Crashed!</h1><h3>Error: {e}</h3><pre>{error_details}</pre>", 500
-
+@teacher_bp.route("/timetable")
+@login_required
+def timetable():
+    teacher = current_user.teacher
+    # Get IDs of subjects this teacher teaches
+    subject_ids = [s.id for s in Subject.query.filter_by(teacher_id=teacher.id).all()]
+    
+    # Fetch slots for those subjects
+    slots = TimetableSlot.query.filter(TimetableSlot.subject_id.in_(subject_ids))\
+        .order_by(TimetableSlot.weekday, TimetableSlot.start_time).all()
+        
+    return render_template("teacher/timetable.html", slots=slots)
 @teacher_bp.route("/end-session/<int:sid>", methods=["POST"])
 @login_required
 def end_session(sid):

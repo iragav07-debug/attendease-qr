@@ -37,7 +37,24 @@
     <a href="{{ url_for('teacher.dashboard') }}" class="btn btn-ghost">Back</a>
   </div>
 </div>
+  <!-- Live Roster Panel -->
+  <div style="flex:1; min-width:240px; background:#fff; border-radius:16px; padding:24px; box-shadow:0 4px 16px rgba(0,0,0,.06); max-height: 600px; overflow-y: auto;">
+    <h3 style="margin-top:0;">Live Roster</h3>
+    
+    <h4 style="color:#10b981; margin-bottom:10px;">✅ Present ({{ present_count }})</h4>
+    <ul style="list-style:none; padding:0; margin:0 0 20px 0;">
+        {% for name in present_names %}
+        <li style="padding:5px 0; border-bottom:1px solid #eee;">{{ name }}</li>
+        {% endfor %}
+    </ul>
 
+    <h4 style="color:#ef4444; margin-bottom:10px;">❌ Absent ({{ pending_count }})</h4>
+    <ul style="list-style:none; padding:0; margin:0;">
+        {% for name in absent_names %}
+        <li style="padding:5px 0; border-bottom:1px solid #eee;">{{ name }}</li>
+        {% endfor %}
+    </ul>
+  </div>
 <!-- Auto refresh every 5 seconds to show live student count -->
 <script>
   setTimeout(function(){ window.location.reload(); }, 5000);

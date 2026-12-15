@@ -6,7 +6,7 @@ from flask_login import login_required, current_user
 
 from models import db
 from models.user import User, Student
-from models.academic import Enrollment, Subject, ClassSection, Semester
+from models.academic import Enrollment, Subject, ClassSection, Semester, TimetableSlot
 from models.attendance import LectureSession, AttendanceRecord
 from services.qr_service import verify_challenge
 
@@ -148,3 +148,17 @@ def profile():
                                class_section=class_section, semester=semester)
     except Exception as e:
         return f"<h1>Profile Error</h1><pre>{traceback.format_exc()}</pre>", 500
+@student_bp.route("/timetable")
+@login_required
+def timetable():
+    student = current_user.student
+    # Get subjects the student is enrolled in
+    sub_ids = [e.subject_id for e in Enrollment.query.filter_by(student_id=student.id).all()]
+    
+    # Fetch slots for those subjects AND the student's specific class
+    slots = TimetableSlot.query.filter(
+        TimetableSlot.subject_id.in_(sub_ids),
+        TimetableSlot.class_section_id == student.class_section_id
+    ).order_by(TimetableSlot.weekday, TimetableSlot.start_time).all()
+    
+    return render_template("student/timetable.html", slots=slots)

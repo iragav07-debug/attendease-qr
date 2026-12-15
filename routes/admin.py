@@ -21,6 +21,7 @@ def _gate():
 
 @admin_bp.route("/")
 def dashboard():
+
     # REMOVED AuditLog and analytics_service to prevent dashboard crashes
     today = date.today()
     stats = {
@@ -31,8 +32,11 @@ def dashboard():
         "records_today": 0, 
         "below_threshold": 0,
     }
-    live = LectureSession.query.filter_by(status="active").all()
-    return render_template("admin/dashboard.html", stats=stats, live=live, recent=[])
+    # Inside dashboard()
+recent = LectureSession.query.order_by(LectureSession.lecture_date.desc(), LectureSession.start_time.desc()).limit(5).all()
+live = LectureSession.query.filter_by(status="active").all()
+# Inside dashboard()
+recent = LectureSession.query.order_by(LectureSession.lecture_date.desc(), LectureSession.start_time.desc()).limit(5).all()
 
 # --- STUDENTS ---
 @admin_bp.route("/students")
@@ -262,8 +266,9 @@ def attendance_records():
             absent = []
             for st in enrolled_students:
                 record = AttendanceRecord.query.filter_by(student_id=st.id, session_id=s.id, status="present").first()
-                if record: present.append(st.user.full_name)
-                else: absent.append(st.user.full_name)
+                name = st.user.full_name if st.user else "Unknown Student"
+                if record: present.append(name)
+                else: absent.append(name)
                 
             session_data.append({
                 "session": s, "present": present, "absent": absent,
@@ -273,7 +278,6 @@ def attendance_records():
     except Exception as e:
         flash(f"Attendance page error: {str(e)}", "error")
         return render_template("admin/attendance_records.html", session_data=[])
-
 @admin_bp.route("/audit")
 def audit():
     # Safe fallback if AuditLog table is missing

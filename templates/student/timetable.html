@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}My Timetable{% endblock %}
+{% block content %}
+<h2>My Class Timetable</h2>
+<div style="background:white; padding:20px; border-radius:12px;">
+    {% if slots %}
+    <table style="width:100%; border-collapse:collapse;">
+        <tr style="background:#f8f9fa; text-align:left;">
+            <th style="padding:10px;">Day</th><th style="padding:10px;">Time</th>
+            <th style="padding:10px;">Subject</th><th style="padding:10px;">Room</th>
+        </tr>
+        {% for s in slots %}
+        <tr style="border-bottom:1px solid #eee;">
+            <td style="padding:10px;">{{ ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'][s.weekday] }}</td>
+            <td style="padding:10px;">{{ s.start_time.strftime('%H:%M') }} - {{ s.end_time.strftime('%H:%M') }}</td>
+            <td style="padding:10px;">{{ s.subject.name }}</td>
+            <td style="padding:10px;">{{ s.room or '-' }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <p>No classes scheduled yet.</p>
+    {% endif %}
+</div>
+{% endblock %}
