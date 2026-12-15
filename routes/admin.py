@@ -1,4 +1,3 @@
-
 from datetime import date, datetime
 from flask import Blueprint, render_template, request, redirect, url_for, flash, abort, current_app
 from flask_login import login_required, current_user
@@ -21,22 +20,19 @@ def _gate():
 
 @admin_bp.route("/")
 def dashboard():
-
-    # REMOVED AuditLog and analytics_service to prevent dashboard crashes
     today = date.today()
     stats = {
         "students": User.query.filter_by(role="student", is_active_user=True).count(),
         "teachers": User.query.filter_by(role="teacher", is_active_user=True).count(),
         "subjects": Subject.query.count(),
         "sessions_today": LectureSession.query.filter_by(lecture_date=today).count(),
-        "records_today": 0, 
+        "records_today": 0,
         "below_threshold": 0,
     }
-    # Inside dashboard()
-recent = LectureSession.query.order_by(LectureSession.lecture_date.desc(), LectureSession.start_time.desc()).limit(5).all()
-live = LectureSession.query.filter_by(status="active").all()
-# Inside dashboard()
-recent = LectureSession.query.order_by(LectureSession.lecture_date.desc(), LectureSession.start_time.desc()).limit(5).all()
+    # FIXED: Recent sessions query is now safely INSIDE the function
+    recent = LectureSession.query.order_by(LectureSession.lecture_date.desc(), LectureSession.start_time.desc()).limit(5).all()
+    live = LectureSession.query.filter_by(status="active").all()
+    return render_template("admin/dashboard.html", stats=stats, live=live, recent=recent)
 
 # --- STUDENTS ---
 @admin_bp.route("/students")
@@ -246,30 +242,26 @@ def enrollments_delete(eid):
     db.session.delete(e); db.session.commit(); flash("Enrollment removed.", "success")
     return redirect(url_for("admin.enrollments"))
 
-# --- ATTENDANCE (SAFE VERSION) ---
+# --- ATTENDANCE ---
 @admin_bp.route("/attendance")
 def attendance_records():
     try:
         sessions = LectureSession.query.order_by(LectureSession.lecture_date.desc()).limit(50).all()
         session_data = []
         for s in sessions:
-            # CRASH FIX: Skip if class_section is missing
-            if not s.class_section: 
-                continue
-                
+            if not s.class_section: continue
             enrolled_students = Student.query.join(Enrollment).filter(
                 Enrollment.subject_id == s.subject_id,
                 Enrollment.semester_id == s.class_section.semester_id
             ).all()
-            
             present = []
             absent = []
             for st in enrolled_students:
                 record = AttendanceRecord.query.filter_by(student_id=st.id, session_id=s.id, status="present").first()
+                # FIXED: Safe name fetching
                 name = st.user.full_name if st.user else "Unknown Student"
                 if record: present.append(name)
                 else: absent.append(name)
-                
             session_data.append({
                 "session": s, "present": present, "absent": absent,
                 "present_count": len(present), "absent_count": len(absent)
@@ -278,16 +270,17 @@ def attendance_records():
     except Exception as e:
         flash(f"Attendance page error: {str(e)}", "error")
         return render_template("admin/attendance_records.html", session_data=[])
+
 @admin_bp.route("/audit")
 def audit():
-    # Safe fallback if AuditLog table is missing
     try:
         from models.audit import AuditLog
         rows = AuditLog.query.order_by(AuditLog.created_at.desc()).limit(200).all()
         return render_template("admin/audit.html", rows=rows)
     except Exception:
         return render_template("admin/audit.html", rows=[])
-    # --- TIMETABLE ---
+
+# --- TIMETABLE ---
 @admin_bp.route("/timetable")
 def timetable():
     try:
