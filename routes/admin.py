@@ -219,9 +219,9 @@ def semesters_delete(sid):
 # --- ENROLLMENTS ---
 @admin_bp.route("/enrollments")
 def enrollments():
-    rows = Enrollment.query.join(Student).join(Subject).join(User, User.id == Student.user_id).all()
+    # Simple query that won't crash the HTML
+    rows = Enrollment.query.all()
     return render_template("admin/enrollments.html", rows=rows)
-
 @admin_bp.route("/enrollments/new", methods=["GET", "POST"])
 def enrollments_new():
     if request.method == "POST":

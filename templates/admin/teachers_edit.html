@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Edit Teacher{% endblock %}
+{% block content %}
+<h2>Edit Teacher: {{ user.full_name }}</h2>
+<form method="POST" style="background:white; padding:20px; border-radius:8px; max-width:500px;">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Full Name</label><input type="text" name="full_name" value="{{ user.full_name }}" required style="width:100%; padding:8px; margin-bottom:10px;">
+    <label>Email</label><input type="email" name="email" value="{{ user.email }}" required style="width:100%; padding:8px; margin-bottom:10px;">
+    <label>Employee ID</label><input type="text" name="employee_id" value="{{ user.teacher.employee_id }}" required style="width:100%; padding:8px; margin-bottom:10px;">
+    <label>New Password (leave blank to keep current)</label><input type="password" name="password" style="width:100%; padding:8px; margin-bottom:10px;">
+    <button type="submit" class="btn btn-primary">Save Changes</button>
+    <a href="{{ url_for('admin.teachers') }}" class="btn btn-ghost">Cancel</a>
+</form>
+{% endblock %}
