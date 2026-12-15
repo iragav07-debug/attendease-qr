@@ -1,10 +1,16 @@
-/* ===== AttendEase — Dark Purple + Neon Violet (LAYOUT FIXED) ===== */
+/* ===== AttendEase — Ice Blue + Neon Violet (LIGHT THEME) ===== */
 :root{
-  --deep:#181329; --violet:#8B5CF6; --violet-dark:#7C3AED;
-  --lavender:#C4B5FD; --white:#F8FAFC;
-  --surface:#221A36; --surface2:#2A2140;
-  --border:rgba(196,181,253,.18); --text:#E9E4F5; --muted:#C4B5FD;
-  --glow:0 0 24px rgba(139,92,246,.30);
+  --deep:#E8F4FA;          /* ice blue page background */
+  --surface:#FFFFFF;       /* white cards */
+  --surface2:#F4FAFD;      /* soft ice-blue panels */
+  --violet:#8B5CF6;        /* keep violet accents (pops on ice blue) */
+  --violet-dark:#7C3AED;
+  --lavender:#6D28D9;      /* darker violet for links on light bg */
+  --white:#0F172A;         /* headings now dark navy */
+  --text:#1A2B3C;          /* body text dark slate */
+  --muted:#5A6B7C;         /* secondary text slate */
+  --border:rgba(139,92,246,.18);
+  --glow:0 4px 20px rgba(139,92,246,.18);
 }
 
 /* ===== GLOBAL RESET & FLEX LAYOUT ===== */
@@ -15,18 +21,17 @@ html,body{
   color:var(--text)!important;
   font-family:'Inter',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
   min-height:100vh;
-  /* THIS FIXES THE BLANK PAGE: Forces sidebar and content side-by-side */
-  display:flex !important; 
+  display:flex !important;
   flex-direction:row !important;
 }
 
 h1,h2,h3,h4,h5{color:var(--white)!important;font-weight:800;margin:0 0 12px;}
 p{color:var(--text)!important;line-height:1.6;}
 a{color:var(--lavender)!important;text-decoration:none;transition:.2s;}
-a:hover{color:var(--violet)!important;}
+a:hover{color:var(--violet-dark)!important;}
 label{display:block;margin-bottom:6px;color:var(--muted);}
 
-/* ===== SIDEBAR ===== */
+/* ===== SIDEBAR (soft ice-blue gradient) ===== */
 .sidebar, aside, nav, [class*="sidebar"]{
   width:250px !important;
   flex-shrink:0 !important;
@@ -34,7 +39,7 @@ label{display:block;margin-bottom:6px;color:var(--muted);}
   position:sticky !important;
   top:0 !important;
   overflow-y:auto !important;
-  background:linear-gradient(180deg,#181329,#0f0b1a) !important;
+  background:linear-gradient(180deg,#F4FAFD,#DCEEF8) !important;
   border-right:1px solid var(--border) !important;
   padding:20px 14px !important;
   z-index:100;
@@ -44,23 +49,30 @@ label{display:block;margin-bottom:6px;color:var(--muted);}
   color:var(--lavender) !important;
 }
 .nav-item:hover, .sidebar a:hover, .nav-item.active{
-  background:rgba(139,92,246,.18) !important;
-  color:#fff !important;
+  background:rgba(139,92,246,.14) !important;
+  color:var(--violet-dark) !important;
   box-shadow:var(--glow);
 }
 
-/* ===== MAIN CONTENT AREA (Bulletproof selectors) ===== */
-/* This catches your content div no matter what it's named */
-main, .main, .content, .main-content, .container, .wrapper, 
-body > div:not(.sidebar):not([class*="sidebar"]):not([class*="nav"]){
-  flex:1 !important;
-  min-width:0 !important;
-  padding:24px !important;
-  background:var(--deep) !important; /* Prevents white background hiding text */
+/* ===== CONTENT AREA (nuclear layout fix) ===== */
+body > div:not(.sidebar):not([class*="sidebar"]):not([class*="nav"]),
+body > main, body > section,
+.main, .content, .main-content, .app-content, .wrapper, .container {
+    flex: 1 1 auto !important;
+    flex-grow: 1 !important;
+    min-width: 0 !important;
+    min-height: 100vh !important;
+    width: 100% !important;
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    padding: 24px !important;
+    background: var(--deep) !important;
+    color: var(--text) !important;
 }
 
 /* ===== CARDS / STATS GRID ===== */
-.card, .stat-card, .panel, .box, 
+.card, .stat-card, .panel, .box,
 div[style*="background:white"], div[style*="background:#fff"], div[style*="background:#F8FAFC"]{
   background:var(--surface) !important;
   border:1px solid var(--border) !important;
@@ -93,41 +105,41 @@ div[style*="background:white"], div[style*="background:#fff"], div[style*="backg
   box-shadow:var(--glow);transition:.2s;display:inline-block;
 }
 .btn:hover, .btn-primary:hover, button[type=submit]:hover{background:var(--violet-dark) !important;transform:translateY(-1px);}
-.btn-danger{background:#ef4444 !important;box-shadow:0 0 20px rgba(239,68,68,.35) !important;}
+.btn-danger{background:#ef4444 !important;box-shadow:0 0 20px rgba(239,68,68,.30) !important;}
 .btn-ghost{background:transparent !important;border:1px solid var(--violet) !important;color:var(--lavender) !important;box-shadow:none;}
-.btn-ghost:hover{background:rgba(139,92,246,.15) !important;}
+.btn-ghost:hover{background:rgba(139,92,246,.10) !important;}
 
-/* ===== FORM CONTROLS ===== */
+/* ===== FORM CONTROLS (light inputs) ===== */
 input, select, textarea{
-  background:#0f0b1a !important;color:var(--text) !important;
+  background:#FFFFFF !important;color:var(--text) !important;
   border:1px solid var(--border) !important;border-radius:10px;padding:10px 12px;
 }
 input:focus, select:focus, textarea:focus{
   border-color:var(--violet) !important;outline:none !important;
-  box-shadow:0 0 0 3px rgba(139,92,246,.25) !important;
+  box-shadow:0 0 0 3px rgba(139,92,246,.20) !important;
 }
-::placeholder{color:rgba(196,181,253,.55) !important;}
+::placeholder{color:rgba(90,107,124,.6) !important;}
 
 /* ===== TABLES ===== */
 table{width:100%;border-collapse:collapse;color:var(--text) !important;background:var(--surface);border-radius:12px;overflow:hidden;}
 th{background:var(--surface2) !important;color:var(--lavender) !important;text-align:left;padding:12px;font-size:13px;text-transform:uppercase;letter-spacing:.5px;}
 td{padding:12px;border-bottom:1px solid var(--border) !important;}
-tr:hover td{background:rgba(139,92,246,.08) !important;}
+tr:hover td{background:rgba(139,92,246,.06) !important;}
 
 /* ===== FLASH / STATUS ===== */
 .flash, .alert{border-radius:10px;padding:12px 16px;margin:12px 0;}
-.flash-success, .alert-success{background:rgba(16,185,129,.15) !important;color:#6ee7b7 !important;border:1px solid rgba(16,185,129,.4) !important;}
-.flash-error, .alert-error{background:rgba(239,68,68,.15) !important;color:#fca5a5 !important;border:1px solid rgba(239,68,68,.4) !important;}
-.flash-warning, .alert-warning{background:rgba(245,158,11,.15) !important;color:#fcd34d !important;border:1px solid rgba(245,158,11,.4) !important;}
+.flash-success, .alert-success{background:rgba(16,185,129,.12) !important;color:#047857 !important;border:1px solid rgba(16,185,129,.4) !important;}
+.flash-error, .alert-error{background:rgba(239,68,68,.12) !important;color:#b91c1c !important;border:1px solid rgba(239,68,68,.4) !important;}
+.flash-warning, .alert-warning{background:rgba(245,158,11,.12) !important;color:#b45309 !important;border:1px solid rgba(245,158,11,.4) !important;}
 
 /* ===== INLINE REPAINTS ===== */
 div[style*="background:#f8f9fa"], div[style*="background:#f3f4f6"], div[style*="background:#eef2fb"], div[style*="background:#eee"]{background:var(--surface2) !important;}
 [style*="color:#7a869a"], [style*="color:#666"]{color:var(--muted) !important;}
 [style*="color:#1E6BFF"]{color:var(--violet) !important;}
-[style*="color:#0A1F44"]{color:var(--lavender) !important;}
+[style*="color:#0A1F44"]{color:var(--white) !important;}
 [style*="border:1px solid #eee"], [style*="border:1px solid #ccc"], [style*="border:2px solid #ccc"],
 [style*="border-top:1px solid #eee"], [style*="border-bottom:1px solid #eee"], [style*="border:2px dashed #cfd6e4"]{border-color:var(--border) !important;}
-[style*="color:#10b981"]{color:#6ee7b7 !important;}
-[style*="color:#ef4444"]{color:#fca5a5 !important;}
-[style*="color:#f59e0b"]{color:#fcd34d !important;}
+[style*="color:#10b981"]{color:#059669 !important;}
+[style*="color:#ef4444"]{color:#dc2626 !important;}
+[style*="color:#f59e0b"]{color:#d97706 !important;}
 [style*="background:#ff3b3b"]{background:linear-gradient(90deg,#8B5CF6,#C4B5FD) !important;color:#fff !important;}
