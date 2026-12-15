@@ -66,20 +66,52 @@ def students():
 @admin_bp.route("/students/new", methods=["GET", "POST"])
 def students_new():
     if request.method == "POST":
-        pw = request.form.get("password") or gen_salt(12)
-        u = User(email=request.form["email"].strip().lower(),
-                 username=request.form["username"].strip().lower(),
-                 full_name=request.form["full_name"].strip(), role="student")
-        u.set_password(pw)
-        db.session.add(u); db.session.flush()
-        s = Student(user_id=u.id, roll_number=request.form["roll_number"].strip(),
-                    class_section_id=int(request.form["class_section_id"]),
-                    semester_id=int(request.form["semester_id"]),
-                    admission_year=int(request.form["admission_year"]))
-        db.session.add(s); db.session.commit()
-        log_audit(user_id=current_user.id, action="student_created", target_id=u.id)
-        flash(f"Student created. Password: {pw}", "success")
-        return redirect(url_for("admin.students"))
+        try:
+            pw = request.form.get("password") or gen_salt(12)
+            email = request.form.get("email", "").strip().lower()
+            username = request.form.get("username", "").strip().lower()
+            full_name = request.form.get("full_name", "").strip()
+            roll_number = request.form.get("roll_number", "").strip()
+            
+            # Safe integer conversion to prevent crashes
+            class_section_id = int(request.form.get("class_section_id", 0))
+            semester_id = int(request.form.get("semester_id", 0))
+            admission_year = int(request.form.get("admission_year", 2024))
+
+            if not email or not username or not full_name or not roll_number:
+                flash("Please fill in all required fields.", "error")
+                return render_template("admin/students_new.html",
+                                       classes=ClassSection.query.all(), semesters=Semester.query.all())
+
+            # Check if username or email already exists
+            if User.query.filter((User.username == username) | (User.email == email)).first():
+                flash("Username or Email already exists!", "error")
+                return render_template("admin/students_new.html",
+                                       classes=ClassSection.query.all(), semesters=Semester.query.all())
+
+            u = User(email=email, username=username, full_name=full_name, role="student", is_active_user=True)
+            u.set_password(pw)
+            db.session.add(u)
+            db.session.flush()
+
+            s = Student(user_id=u.id, roll_number=roll_number,
+                        class_section_id=class_section_id,
+                        semester_id=semester_id,
+                        admission_year=admission_year)
+            db.session.add(s)
+            db.session.commit()
+            
+            log_audit(user_id=current_user.id, action="student_created", target_id=u.id)
+            flash(f"Student created successfully! Password: {pw}", "success")
+            return redirect(url_for("admin.students"))
+            
+        except Exception as e:
+            db.session.rollback()
+            # This will show the exact error on the screen instead of a 500 crash
+            flash(f"Error creating student: {str(e)}", "error")
+            return render_template("admin/students_new.html",
+                                   classes=ClassSection.query.all(), semesters=Semester.query.all())
+                                   
     return render_template("admin/students_new.html",
                            classes=ClassSection.query.all(), semesters=Semester.query.all())
 
