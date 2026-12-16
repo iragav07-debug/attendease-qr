@@ -1,15 +1,22 @@
 {% extends 'base.html' %}
-{% block page_title %}New Subject{% endblock %}
+{% block title %}Add New Subject{% endblock %}
 {% block content %}
-<div class="card" style="max-width:600px"><form method="post" class="form">
-  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
-  <label>Code<input name="code" required/></label>
-  <label>Name<input name="name" required/></label>
-  <label>Credits<input type="number" name="credits" value="3" required/></label>
-  <label>Semester<select name="semester_id" required>
-    {% for s in semesters %}<option value="{{ s.id }}">Sem {{ s.number }}</option>{% endfor %}</select></label>
-  <label>Teacher<select name="teacher_id"><option value="">— None —</option>
-    {% for t in teachers %}<option value="{{ t.id }}">{{ t.user.full_name }}</option>{% endfor %}</select></label>
-  <button class="btn btn-primary" type="submit">Create</button>
-</form></div>
+<h2>Add New Subject</h2>
+<form method="POST" style="background:white;padding:24px;border-radius:16px;max-width:520px;">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Subject Code</label><input type="text" name="code" required style="width:100%;padding:10px;margin-bottom:12px;">
+  <label>Subject Name</label><input type="text" name="name" required style="width:100%;padding:10px;margin-bottom:12px;">
+  <label>Credits</label><input type="number" name="credits" value="3" required style="width:100%;padding:10px;margin-bottom:12px;">
+  <label>Semester</label>
+  <select name="semester_id" required style="width:100%;padding:10px;margin-bottom:12px;">
+    {% for s in semesters %}<option value="{{ s.id }}">Semester {{ s.number }}</option>{% endfor %}
+  </select>
+  <label>Teacher (optional)</label>
+  <select name="teacher_id" style="width:100%;padding:10px;margin-bottom:16px;">
+    <option value="">— None —</option>
+    {% for t in teachers %}<option value="{{ t.id }}">{{ t.user.full_name }}</option>{% endfor %}
+  </select>
+  <button type="submit" class="btn btn-primary">Create Subject</button>
+  <a href="{{ url_for('admin.subjects') }}" class="btn btn-ghost">Cancel</a>
+</form>
 {% endblock %}

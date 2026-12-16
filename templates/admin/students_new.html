@@ -1,18 +1,24 @@
 {% extends 'base.html' %}
-{% block page_title %}New Student{% endblock %}
+{% block title %}Add New Student{% endblock %}
 {% block content %}
-<div class="card" style="max-width:600px"><form method="post" class="form">
-  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
-  <label>Full name<input name="full_name" required/></label>
-  <label>Email<input type="email" name="email" required/></label>
-  <label>Username<input name="username" required/></label>
-  <label>Roll number<input name="roll_number" required/></label>
-  <label>Class<select name="class_section_id" required>
-    {% for c in classes %}<option value="{{ c.id }}">{{ c.code }}</option>{% endfor %}</select></label>
-  <label>Semester<select name="semester_id" required>
-    {% for s in semesters %}<option value="{{ s.id }}">Sem {{ s.number }}</option>{% endfor %}</select></label>
-  <label>Admission year<input type="number" name="admission_year" value="2024" required/></label>
-  <label>Password (blank = auto)<input type="text" name="password"/></label>
-  <button class="btn btn-primary" type="submit">Create</button>
-</form></div>
+<h2>Add New Student</h2>
+<form method="POST" style="background:white;padding:24px;border-radius:16px;max-width:520px;">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Full Name</label><input type="text" name="full_name" required style="width:100%;padding:10px;margin-bottom:12px;">
+  <label>Username</label><input type="text" name="username" required style="width:100%;padding:10px;margin-bottom:12px;">
+  <label>Email</label><input type="email" name="email" required style="width:100%;padding:10px;margin-bottom:12px;">
+  <label>Roll Number</label><input type="text" name="roll_number" required style="width:100%;padding:10px;margin-bottom:12px;">
+  <label>Class</label>
+  <select name="class_section_id" required style="width:100%;padding:10px;margin-bottom:12px;">
+    {% for c in classes %}<option value="{{ c.id }}">{{ c.code }} - {{ c.name }}</option>{% endfor %}
+  </select>
+  <label>Semester</label>
+  <select name="semester_id" required style="width:100%;padding:10px;margin-bottom:12px;">
+    {% for s in semesters %}<option value="{{ s.id }}">Semester {{ s.number }}</option>{% endfor %}
+  </select>
+  <label>Admission Year</label><input type="number" name="admission_year" value="2026" required style="width:100%;padding:10px;margin-bottom:12px;">
+  <label>Password (leave blank to auto-generate)</label><input type="password" name="password" style="width:100%;padding:10px;margin-bottom:16px;">
+  <button type="submit" class="btn btn-primary">Create Student</button>
+  <a href="{{ url_for('admin.students') }}" class="btn btn-ghost">Cancel</a>
+</form>
 {% endblock %}

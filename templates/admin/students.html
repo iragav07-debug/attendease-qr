@@ -1,21 +1,23 @@
 {% extends 'base.html' %}
-{% block title %}Subjects{% endblock %}
+{% block title %}Students{% endblock %}
 {% block content %}
-<h2>Subjects</h2>
-<a href="{{ url_for('admin.subjects_new') }}" class="btn btn-primary" style="margin-bottom:16px;">+ New Subject</a>
-<table style="width:100%; background:white; border-collapse:collapse;">
-    <tr style="background:#f8f9fa; text-align:left;"><th style="padding:10px;">Code</th><th style="padding:10px;">Name</th><th style="padding:10px;">Actions</th></tr>
-    {% for s in rows %}
-    <tr style="border-bottom:1px solid #eee;">
-        <td style="padding:10px;">{{ s.code }}</td>
-        <td style="padding:10px;">{{ s.name }}</td>
-        <td style="padding:10px;">
-            <form method="POST" action="{{ url_for('admin.subjects_delete', sid=s.id) }}" style="display:inline;">
-                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Delete?')">Delete</button>
-            </form>
-        </td>
-    </tr>
-    {% endfor %}
+<h2>Students</h2>
+<a href="{{ url_for('admin.students_new') }}" class="btn btn-primary" style="margin-bottom:16px;">+ New Student</a>
+<table>
+  <tr><th>Name</th><th>Roll</th><th>Email</th><th>Actions</th></tr>
+  {% for u in rows %}
+  <tr>
+    <td>{{ u.full_name or '—' }}</td>
+    <td>{{ u.student.roll_number or '—' }}</td>
+    <td>{{ u.email or '—' }}</td>
+    <td>
+      <a href="{{ url_for('admin.students_edit', uid=u.id) }}" class="btn btn-sm">Edit</a>
+      <form method="POST" action="{{ url_for('admin.students_delete', uid=u.id) }}" style="display:inline;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Delete?')">Delete</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
 </table>
 {% endblock %}
