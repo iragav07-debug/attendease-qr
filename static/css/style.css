@@ -1,4 +1,4 @@
-/* ===== AttendEase — Ice Blue + Violet (MOBILE RESPONSIVE FIX) ===== */
+/* ===== AttendEase — Ice Blue + Violet (MOBILE SCANNER FIX) ===== */
 :root{
   --deep:#E8F4FA; --surface:#FFFFFF; --surface2:#F4FAFD;
   --violet:#8B5CF6; --violet-dark:#7C3AED; --lavender:#6D28D9;
@@ -113,13 +113,11 @@ table form, td form{background:transparent!important;border:none!important;box-s
 .flash-error{background:rgba(239,68,68,.10)!important;color:#b91c1c!important;border:1px solid rgba(239,68,68,.3)!important;}
 
 /* ======================================================= */
-/* ===== MOBILE RESPONSIVE FIX (The Magic for Phones) ===== */
+/* ===== MOBILE RESPONSIVE FIX (Safe for Scanner) ===== */
 /* ======================================================= */
 @media (max-width: 768px) {
-    /* 1. Remove the left margin so content isn't pushed off-screen */
     body:has(.sidebar) { margin-left: 0 !important; }
     
-    /* 2. Turn the sidebar into a top navigation bar */
     .sidebar {
         position: relative !important;
         width: 100% !important;
@@ -129,43 +127,46 @@ table form, td form{background:transparent!important;border:none!important;box-s
         padding: 16px !important;
     }
     
-    /* 3. Make the brand/logo smaller */
     .brand { margin-bottom: 16px !important; }
     .brand-mark { width: 36px !important; height: 36px !important; font-size: 18px !important; }
     .brand-name { font-size: 16px !important; }
     
-    /* 4. Make the nav links horizontal and scrollable */
     .nav {
         flex-direction: row !important;
         overflow-x: auto !important;
         gap: 8px !important;
         padding-bottom: 8px !important;
-        -webkit-overflow-scrolling: touch; /* Smooth scroll on iOS */
+        -webkit-overflow-scrolling: touch;
     }
     .nav-item {
         white-space: nowrap !important;
         padding: 8px 12px !important;
         font-size: 13px !important;
-        flex-shrink: 0 !important; /* Prevents squishing */
+        flex-shrink: 0 !important;
     }
     .nav-item:hover, .nav-item.active { transform: none !important; }
-    
-    /* 5. Hide the footer on mobile to save space */
     .sidebar-foot { display: none !important; }
     
-    /* 6. Adjust topbar and content padding */
     .topbar, header { padding: 12px 16px !important; flex-wrap: wrap; gap: 10px; }
     main, .content { padding: 16px !important; }
     
-    /* 7. Make tables scrollable horizontally */
     table { display: block; overflow-x: auto; white-space: nowrap; }
-    
-    /* 8. Fix the QR Scanner box to fit mobile width */
-    div[style*="width:300px"], div[style*="height:300px"], #reader {
+
+    /* === THE REAL FIX FOR THE SCANNER === */
+    #reader {
         width: 100% !important;
-        max-width: 300px !important;
+        max-width: 320px !important;
+        margin: 20px auto !important;
+        display: block !important; /* Overrides inline flex that breaks video */
+        min-height: 250px !important; /* Prevents collapse */
+        border-radius: 12px !important;
+        overflow: hidden !important;
+    }
+    #reader video {
+        width: 100% !important;
         height: auto !important;
-        aspect-ratio: 1/1;
-        margin: 0 auto !important;
+        max-height: 300px !important;
+        object-fit: cover !important;
+        border-radius: 12px !important;
     }
 }
